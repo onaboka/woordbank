@@ -31,11 +31,13 @@ const editing = ref(new URLSearchParams(window.location.search).has('edit'));
 const confirming = ref(false);
 const removing = ref(false);
 
-function edit() {
+async function edit() {
     Object.assign(form, formData());
     form.clearErrors();
     confirming.value = false;
     editing.value = true;
+    await nextTick();
+    document.getElementById('w-word')?.focus();
 }
 
 const save = () => form.put(`/words/${props.word.id}`, { onSuccess: () => (editing.value = false) });
@@ -47,6 +49,12 @@ const practise = () =>
         { word: props.word.id },
         { onStart: () => (starting.value = true), onFinish: () => (starting.value = false) },
     );
+
+async function cancel() {
+    editing.value = false;
+    await nextTick();
+    document.getElementById('edit-word')?.focus();
+}
 
 async function askRemove() {
     confirming.value = true;
@@ -89,7 +97,7 @@ const remove = () =>
             <main class="px-screen flex min-w-0 flex-[1.3_1_340px] flex-col gap-7 pt-[clamp(20px,3vw,40px)] pb-[clamp(28px,4vw,56px)]">
                 <div v-if="!editing" class="flex flex-col gap-7">
                     <div class="flex flex-wrap justify-end gap-2.5">
-                        <UiButton variant="outline" size="sm" @click="edit">Edit</UiButton>
+                        <UiButton id="edit-word" variant="outline" size="sm" @click="edit">Edit</UiButton>
                         <UiButton variant="danger-outline" size="sm" @click="askRemove">Remove</UiButton>
                     </div>
                     <StatusMessage />
@@ -161,7 +169,7 @@ const remove = () =>
                     <WordFields :form="form" :tags="tags" :word-id="word.id" word-label="Word" />
                     <div class="flex gap-3">
                         <UiButton type="submit" :busy="form.processing">Save changes</UiButton>
-                        <UiButton variant="paper" @click="editing = false">Cancel</UiButton>
+                        <UiButton variant="paper" @click="cancel">Cancel</UiButton>
                     </div>
                 </form>
             </main>
