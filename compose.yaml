@@ -1,0 +1,74 @@
+name: woordbank_local
+
+services:
+  app:
+    image: woordbank_local-app
+    build:
+      context: ./docker/app
+    # Files made in the container belong to this user on Linux hosts.
+    # Docker Desktop on macOS always maps them to your own user.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      # Inside the Docker network the database uses its normal port.
+      # DB_PORT in .env is only the port on your computer.
+      DB_HOST: db
+      DB_PORT: 5432
+      APP_PORT: ${APP_PORT:-18473}
+      VITE_PORT: ${VITE_PORT:-15473}
+    ports:
+      - "127.0.0.1:${APP_PORT:-18473}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      vite:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+
+  vite:
+    image: woordbank_local-vite
+    build:
+      context: ./docker/vite
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      APP_PORT: ${APP_PORT:-18473}
+      VITE_PORT: ${VITE_PORT:-15473}
+    ports:
+      - "127.0.0.1:${VITE_PORT:-15473}:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/@vite/client').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+      start_period: 300s
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-woordbank}
+      POSTGRES_USER: ${DB_USERNAME:-woordbank}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-woordbank}
+    volumes:
+      - db_data:/var/lib/postgresql
+      - ./docker/db/create-testing-database.sql:/docker-entrypoint-initdb.d/10-testing.sql:ro
+    ports:
+      - "127.0.0.1:${DB_PORT:-25473}:5432"
+    healthcheck:
+      # -h makes sure the first-run setup server (socket only) does not count as ready.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db_data:

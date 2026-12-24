@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task: write the question</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#2340D9}a:hover{color:#17172E}
+:focus-visible{outline:3px solid #2340D9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FFFFFF; color: #17172E; font-family: Onest, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <dc-import name="TaskBar" step="{{ 3 }}" hint-size="100%,76px"></dc-import>
+  <section style="background: #FFD43B; padding: clamp(28px, 4.4vw, 58px) clamp(16px, 4vw, 56px)">
+    <div style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">Write a question about the marked words</h1>
+      <p style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 600; font-size: clamp(26px, 3.6vw, 44px); line-height: 1.32">She borrowed <span style="padding: 0 10px; border-radius: 8px; background: #2340D9; color: #FFFFFF">two books</span> from the library.</p>
+      <span style="padding: 3px 12px; border-radius: 7px; background: #1E36B8; color: #FFFFFF; font-weight: 600">English</span>
+    </div>
+  </section>
+  <main style="flex: 1; padding: clamp(24px, 3vw, 40px) clamp(16px, 4vw, 56px) 48px">
+    <form onSubmit="{{ check }}" style="max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="q" style="font-weight: 600">Your question</label>
+        <input id="q" autocomplete="off" value="{{ answer }}" onChange="{{ onAnswer }}" style="min-height: 60px; box-sizing: border-box; padding: 0 18px; border: 2px solid #17172E; border-radius: 12px; font: inherit; font-size: 20px; font-weight: 600; color: inherit; background: #FFFFFF">
+      </div>
+      <sc-if value="{{ checked }}" hint-placeholder-val="{{ true }}">
+        <div role="status" style="padding: 20px 22px; border-radius: 14px; background: {{ fbBg }}">
+          <strong style="display: block; font-size: 20px; color: {{ fbInk }}">{{ fbTitle }}</strong>
+          <p style="margin: 6px 0 0">{{ fbText }}</p>
+          <p style="margin: 12px 0 0; font-size: 20px; font-weight: 600">What <span style="padding: 1px 8px; border-radius: 6px; background: #FFFFFF">did</span> she <span style="padding: 1px 8px; border-radius: 6px; background: #FFFFFF">borrow</span> from the library?</p>
+        </div>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <sc-if value="{{ unchecked }}" hint-placeholder-val="{{ false }}"><button type="submit" style="min-height: 54px; padding: 0 28px; border: 0; border-radius: 10px; background: #2340D9; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Check with AI</button></sc-if>
+        <sc-if value="{{ checked }}" hint-placeholder-val="{{ true }}">
+          <a href="Gap.dc.html" style="display: flex; align-items: center; min-height: 54px; padding: 0 28px; border-radius: 10px; background: #2340D9; color: #FFFFFF; font-weight: 600; text-decoration: none">Next task</a>
+          <button type="button" onClick="{{ retry }}" style="min-height: 54px; padding: 0 22px; border: 0; border-radius: 10px; background: #F1F0EC; color: #17172E; font: inherit; font-weight: 600; cursor: pointer">Try again</button>
+        </sc-if>
+      </div>
+    </form>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { answer: 'What she borrowed from the library?', checked: true }; }
+  renderVals() {
+    const { answer, checked } = this.state;
+    const a = answer.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+    const ok = ['what did she borrow from the library', 'what did she borrow'].includes(a);
+    let text = 'Start with a question word, then “did”, then the person and the verb.';
+    if (ok) text = 'Good question. You used “did” and the short form “borrow”.';
+    else if (a && !a.includes('did')) text = 'You need “did” to ask about the past. After “did”, use the short form of the verb: “borrow”, not “borrowed”.';
+    else if (a.includes('borrowed')) text = 'After “did”, use the short form of the verb: “borrow”, not “borrowed”.';
+    return {
+      answer, checked, unchecked: !checked,
+      fbBg: ok ? '#DDF3E4' : '#FDE3E0', fbInk: ok ? '#0B5F37' : '#9C1C14', fbTitle: ok ? 'Correct' : 'Not correct yet', fbText: text,
+      onAnswer: (e) => this.setState({ answer: e.target.value, checked: false }),
+      check: (e) => { e.preventDefault(); this.setState({ checked: true }); },
+      retry: () => this.setState({ answer: '', checked: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

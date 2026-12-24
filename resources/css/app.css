@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+@theme {
+    --font-sans: 'Onest Variable', system-ui, sans-serif;
+    --font-display: 'Unbounded Variable', sans-serif;
+
+    --color-ink: #17172e;
+    --color-muted: #5a5a70;
+    --color-field: #8a8a9c;
+    --color-paper: #f1f0ec;
+    --color-off: #dddbd3;
+    --color-line: #c9c7be;
+    --color-line-soft: #e3e1da;
+
+    --color-sun: #ffd43b;
+    --color-sun-deep: #f2be1b;
+    --color-sun-shadow: #d9ac0b;
+
+    --color-blue: #2340d9;
+    --color-blue-deep: #1a31ae;
+    --color-blue-ink: #1e36b8;
+    --color-blue-soft: #e3e8ff;
+
+    --color-orange: #c24100;
+    --color-orange-ink: #9a3300;
+    --color-orange-soft: #ffe3d4;
+
+    --color-danger: #b3261e;
+    --color-danger-soft: #fde7e4;
+
+    --color-correct: #0b5f37;
+    --color-correct-soft: #ddf3e4;
+    --color-almost: #8a3a00;
+    --color-almost-soft: #ffebd6;
+    --color-wrong: #9c1c14;
+    --color-wrong-soft: #fde3e0;
+}
+
+@layer base {
+    body {
+        @apply bg-white font-sans text-[16px] leading-normal text-ink;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-blue);
+        outline-offset: 2px;
+    }
+
+    button:not(:disabled),
+    select {
+        cursor: pointer;
+    }
+}
+
+/* Side padding used by every screen in the design. */
+@utility px-screen {
+    padding-inline: clamp(16px, 4vw, 56px);
+}
+
+@utility field {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 50px;
+    padding-inline: 14px;
+    border: 1.5px solid var(--color-field);
+    border-radius: 10px;
+    background: #fff;
+
+    &[aria-invalid='true'] {
+        border-color: var(--color-danger);
+    }
+}
+
+@utility field-area {
+    padding-block: 12px;
+    resize: vertical;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

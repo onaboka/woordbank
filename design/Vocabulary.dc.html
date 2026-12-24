@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My vocabulary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#17172E}a:hover{color:#2340D9}
+:focus-visible{outline:3px solid #2340D9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FFFFFF; color: #17172E; font-family: Onest, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <dc-import name="Nav" active="vocabulary" hint-size="100%,76px"></dc-import>
+  <section style="background: #FFD43B; padding: clamp(24px, 3.4vw, 44px) clamp(16px, 4vw, 56px)">
+    <div style="max-width: 1168px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px">
+      <div style="min-width: 0">
+        <h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 600; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.1">My vocabulary</h1>
+        <p style="margin: 10px 0 0; font-size: 18px">{{ countText }}</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <a href="Practice.dc.html" style="display: flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 10px; background: #FFFFFF; color: #17172E; font-weight: 600; text-decoration: none">Practise words</a>
+        <a href="AddWord.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: 10px; background: #2340D9; color: #FFFFFF; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 2v14M2 9h14"></path></svg>Add word</a>
+      </div>
+    </div>
+  </section>
+  <main style="max-width: 1168px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 56px) 64px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px">
+      <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+        <label for="search" style="font-weight: 600">Search</label>
+        <input id="search" type="search" value="{{ query }}" onChange="{{ onQuery }}" placeholder="Word or translation" style="min-height: 48px; box-sizing: border-box; width: 100%; padding: 0 14px; border: 1.5px solid #8A8A9C; border-radius: 10px; font: inherit; color: inherit; background: #FFFFFF">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-weight: 600">Language</span>
+        <div style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #F1F0EC">
+          <sc-for list="{{ langs }}" as="l" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{ l.on }}" onClick="{{ l.pick }}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 9px; font: inherit; font-weight: 600; color: #17172E; cursor: pointer; background: {{ l.bg }}">{{ l.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="sort" style="font-weight: 600">Sort by</label>
+        <select id="sort" value="{{ sort }}" onChange="{{ onSort }}" style="min-height: 48px; padding: 0 12px; border: 1.5px solid #8A8A9C; border-radius: 10px; font: inherit; color: inherit; background: #FFFFFF">
+          <option value="az">A to Z</option>
+          <option value="za">Z to A</option>
+          <option value="new">Last added</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+      <span style="font-weight: 600; margin-right: 6px">Tags</span>
+      <sc-for list="{{ tags }}" as="t" hint-placeholder-count="6">
+        <button type="button" aria-pressed="{{ t.on }}" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 16px; border: 1.5px solid {{ t.border }}; border-radius: 22px; font: inherit; font-weight: 500; cursor: pointer; background: {{ t.bg }}; color: {{ t.color }}">{{ t.label }}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ removed }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin-top: 20px; padding: 10px 10px 10px 18px; border-radius: 10px; background: #17172E; color: #FFFFFF; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+        <span>“{{ removedWord }}” was removed.</span>
+        <button type="button" onClick="{{ undo }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #FFD43B; color: #17172E; font: inherit; font-weight: 600; cursor: pointer">Undo</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top: 32px; padding: 40px 24px; border-radius: 14px; background: #F1F0EC; text-align: center">
+        <p style="margin: 0 0 14px; font-size: 18px">No words match these filters.</p>
+        <button type="button" onClick="{{ reset }}" style="min-height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: #2340D9; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Clear filters</button>
+      </div>
+    </sc-if>
+    <div style="margin-top: 16px">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+        <section style="display: flex; flex-wrap: wrap; gap: 0 20px; padding: 14px 0; border-bottom: 1px solid #C9C7BE">
+          <h2 style="margin: 0; flex: 0 0 104px; padding-top: 10px; font-family: Unbounded, sans-serif; font-weight: 600; font-size: {{ g.size }}; line-height: 1.2; color: #2340D9">{{ g.name }}</h2>
+          <ul style="list-style: none; margin: 0; padding: 0; flex: 999 1 280px; min-width: 0">
+            <sc-for list="{{ g.words }}" as="w" hint-placeholder-count="2">
+              <li style="display: flex; align-items: center; gap: 12px; padding: 8px 0">
+                <a href="Word.dc.html" style="flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; min-height: 48px; text-decoration: none">
+                  <span style="flex: 1 1 210px; min-width: 0; font-size: 20px; font-weight: 600">{{ w.word }} <span style="display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 6px; font-size: 13px; vertical-align: 3px; background: {{ w.langBg }}; color: {{ w.langInk }}">{{ w.langLabel }}</span></span>
+                  <span lang="ru" style="flex: 1 1 190px; min-width: 0; color: #17172E">{{ w.ru }}</span>
+                  <span style="flex: 0 1 190px; font-size: 14px; color: #5A5A70">{{ w.tag }}, added {{ w.date }}</span>
+                </a>
+                <a href="Word.dc.html" aria-label="{{ w.editLabel }}" style="flex: none; width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17l1-4L13.5 3.500l3 3L7 16z"></path></svg></a>
+                <button type="button" aria-label="{{ w.removeLabel }}" onClick="{{ w.remove }}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #B3261E; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.500 8.500v5M11.500 8.500v5"></path></svg></button>
+              </li>
+            </sc-for>
+          </ul>
+        </section>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const rows = [
+      ['achieve', 'en', 'достигать', 'Work', 3], ['afspraak', 'nl', 'встреча, запись', 'Health', 24],
+      ['beschikbaar', 'nl', 'доступный, свободный', 'Work', 12], ['borrow', 'en', 'брать взаймы', 'Daily life', 22],
+      ['deadline', 'en', 'крайний срок', 'Work', 8], ['delay', 'en', 'задержка', 'Travel', 23],
+      ['fiets', 'nl', 'велосипед', 'Travel', 2], ['gezellig', 'nl', 'уютный, приятный', 'Home', 20],
+      ['huis', 'nl', 'дом', 'Home', 1], ['improve', 'en', 'улучшать', 'Study', 15],
+      ['neighbour', 'en', 'сосед', 'Home', 10], ['reliable', 'en', 'надёжный', 'Work', 18],
+      ['vergadering', 'nl', 'совещание', 'Work', 21], ['verhuizen', 'nl', 'переезжать', 'Home', 5]
+    ];
+    this.state = {
+      words: rows.map(([word, lang, ru, tag, day]) => ({ word, lang, ru, tag, day })),
+      lang: 'all', tag: 'All', sort: 'az', query: '', last: null
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const q = s.query.trim().toLowerCase();
+    const list = s.words.filter((w) => (s.lang === 'all' || w.lang === s.lang) && (s.tag === 'All' || w.tag === s.tag) && (!q || w.word.includes(q) || w.ru.includes(q)));
+    list.sort((a, b) => s.sort === 'new' ? b.day - a.day : (s.sort === 'za' ? -1 : 1) * a.word.localeCompare(b.word));
+    const groups = [];
+    list.forEach((w) => {
+      const name = s.sort === 'new' ? (w.day === 24 ? 'Today' : w.day >= 21 ? 'This week' : 'Earlier') : w.word[0].toUpperCase();
+      let g = groups.find((x) => x.name === name);
+      if (!g) { g = { name, size: s.sort === 'new' ? '16px' : '30px', words: [] }; groups.push(g); }
+      const nl = w.lang === 'nl';
+      g.words.push({
+        word: w.word, ru: w.ru, tag: w.tag, date: w.day + ' Dec',
+        langLabel: nl ? 'Dutch' : 'English', langBg: nl ? '#FFE3D4' : '#E3E8FF', langInk: nl ? '#9A3300' : '#1E36B8',
+        editLabel: 'Edit ' + w.word, removeLabel: 'Remove ' + w.word,
+        remove: () => this.setState({ words: s.words.filter((x) => x !== w), last: w })
+      });
+    });
+    const en = s.words.filter((w) => w.lang === 'en').length;
+    return {
+      groups, empty: list.length === 0, query: s.query, sort: s.sort,
+      countText: s.words.length + ' words: ' + en + ' English, ' + (s.words.length - en) + ' Dutch',
+      onQuery: (e) => this.setState({ query: e.target.value }),
+      onSort: (e) => this.setState({ sort: e.target.value }),
+      langs: [['all', 'All'], ['en', 'English'], ['nl', 'Dutch']].map(([id, label]) => ({ label, on: s.lang === id, bg: s.lang === id ? '#FFFFFF' : 'transparent', pick: () => this.setState({ lang: id }) })),
+      tags: ['All', 'Daily life', 'Health', 'Home', 'Study', 'Travel', 'Work'].map((label) => {
+        const on = s.tag === label;
+        return { label, on, bg: on ? '#17172E' : '#FFFFFF', color: on ? '#FFFFFF' : '#17172E', border: on ? '#17172E' : '#8A8A9C', pick: () => this.setState({ tag: label }) };
+      }),
+      removed: !!s.last, removedWord: s.last ? s.last.word : '',
+      undo: () => this.setState({ words: [...s.words, s.last], last: null }),
+      reset: () => this.setState({ lang: 'all', tag: 'All', query: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

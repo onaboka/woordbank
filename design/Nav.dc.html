@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="box-sizing: border-box; min-height: 76px; padding: 12px clamp(16px, 4vw, 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; background: #FFFFFF; border-bottom: 1px solid #E3E1DA; color: #17172E; font-family: Onest, system-ui, sans-serif; font-size: 16px">
+  <a href="Vocabulary.dc.html" style="font-family: Unbounded, sans-serif; font-weight: 600; font-size: 18px; color: #17172E; text-decoration: none">Woordbank</a>
+  <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+    <a href="Vocabulary.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #17172E; font-weight: 600; text-decoration: none; background: {{ vocabBg }}">Vocabulary</a>
+    <a href="Notes.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #17172E; font-weight: 600; text-decoration: none; background: {{ notesBg }}">Notes</a>
+    <a href="Practice.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: #17172E; font-weight: 600; text-decoration: none; background: {{ practiceBg }}">Practice</a>
+  </nav>
+  <a href="Main.dc.html" style="display: flex; align-items: center; min-height: 44px; color: #17172E; font-weight: 500; text-decoration: none">Log out</a>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["vocabulary","notes","practice"],"default":"vocabulary"},"$preview":{"width":1280,"height":76}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'vocabulary';
+    const bg = (k) => (a === k ? '#FFD43B' : 'transparent');
+    return { vocabBg: bg('vocabulary'), notesBg: bg('notes'), practiceBg: bg('practice') };
+  }
+}
+</script>
+</body>
+</html>

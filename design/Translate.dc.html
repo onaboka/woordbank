@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Task: translate the word</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#2340D9}a:hover{color:#17172E}
+:focus-visible{outline:3px solid #2340D9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FFFFFF; color: #17172E; font-family: Onest, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <dc-import name="TaskBar" step="{{ 1 }}" hint-size="100%,76px"></dc-import>
+  <section style="background: #FFD43B; padding: clamp(28px, 5vw, 64px) clamp(16px, 4vw, 56px)">
+    <div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">Translate this word into Russian</h1>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
+        <span lang="nl" style="font-family: Unbounded, sans-serif; font-weight: 600; font-size: clamp(32px, 5.2vw, 64px); line-height: 1.1; overflow-wrap: anywhere">vergadering</span>
+        <span style="padding: 3px 12px; border-radius: 7px; background: #9A3300; color: #FFFFFF; font-weight: 600">Dutch</span>
+      </div>
+      <p lang="nl" style="margin: 0; font-size: 18px">De vergadering begint om tien uur.</p>
+    </div>
+  </section>
+  <main style="flex: 1; padding: clamp(24px, 3vw, 40px) clamp(16px, 4vw, 56px) 48px">
+    <form onSubmit="{{ check }}" style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="answer" style="font-weight: 600">Your translation</label>
+        <input id="answer" lang="ru" autocomplete="off" value="{{ answer }}" onChange="{{ onAnswer }}" style="min-height: 60px; box-sizing: border-box; padding: 0 18px; border: 2px solid #17172E; border-radius: 12px; font: inherit; font-size: 22px; font-weight: 600; color: inherit; background: #FFFFFF">
+      </div>
+      <sc-if value="{{ checked }}" hint-placeholder-val="{{ true }}">
+        <div role="status" style="padding: 20px 22px; border-radius: 14px; background: {{ fbBg }}">
+          <strong style="display: block; font-size: 20px; color: {{ fbInk }}">{{ fbTitle }}</strong>
+          <p style="margin: 6px 0 0">{{ fbText }}</p>
+          <p style="margin: 10px 0 0"><span style="color: #4A4A5E">Best translation:</span> <strong lang="ru">{{ best }}</strong></p>
+        </div>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <sc-if value="{{ unchecked }}" hint-placeholder-val="{{ false }}">
+          <button type="submit" style="min-height: 54px; padding: 0 28px; border: 0; border-radius: 10px; background: #2340D9; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Check with AI</button>
+          <button type="button" onClick="{{ skip }}" style="min-height: 54px; padding: 0 22px; border: 0; border-radius: 10px; background: #F1F0EC; color: #17172E; font: inherit; font-weight: 600; cursor: pointer">Show answer</button>
+        </sc-if>
+        <sc-if value="{{ checked }}" hint-placeholder-val="{{ true }}">
+          <a href="Build.dc.html" style="display: flex; align-items: center; min-height: 54px; padding: 0 28px; border-radius: 10px; background: #2340D9; color: #FFFFFF; font-weight: 600; text-decoration: none">Next task</a>
+          <button type="button" onClick="{{ retry }}" style="min-height: 54px; padding: 0 22px; border: 0; border-radius: 10px; background: #F1F0EC; color: #17172E; font: inherit; font-weight: 600; cursor: pointer">Try again</button>
+        </sc-if>
+      </div>
+    </form>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { answer: 'встреча', checked: true }; }
+  renderVals() {
+    const { answer, checked } = this.state;
+    const a = answer.trim().toLowerCase();
+    let r = ['#FDE3E0', '#9C1C14', 'Not correct', 'This word is about people who come together to talk about work.'];
+    if (['совещание', 'собрание', 'заседание'].includes(a)) r = ['#DDF3E4', '#0B5F37', 'Correct', 'A “vergadering” is a planned meeting where people discuss work.'];
+    else if (a === 'встреча') r = ['#FFEBD6', '#8A3A00', 'Almost correct', '“Встреча” can be any meeting, also with a friend. A “vergadering” is a work meeting with a plan. For “встреча”, Dutch often uses “afspraak”.'];
+    else if (!a) r = ['#F1F0EC', '#17172E', 'Here is the answer', 'You will see this word again in your next round.'];
+    return {
+      answer, checked, unchecked: !checked, best: 'совещание',
+      fbBg: r[0], fbInk: r[1], fbTitle: r[2], fbText: r[3],
+      onAnswer: (e) => this.setState({ answer: e.target.value, checked: false }),
+      check: (e) => { e.preventDefault(); this.setState({ checked: true }); },
+      skip: () => this.setState({ answer: '', checked: true }),
+      retry: () => this.setState({ answer: '', checked: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

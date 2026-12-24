@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#2340D9}a:hover{color:#17172E}
+:focus-visible{outline:3px solid #2340D9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #FFFFFF; color: #17172E; font-family: Onest, system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <dc-import name="Nav" active="practice" hint-size="100%,76px"></dc-import>
+  <div style="flex: 1; display: flex; flex-wrap: wrap">
+    <section style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; background: #FFD43B; padding: clamp(28px, 4vw, 56px) clamp(16px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 22px">
+      <h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 52px); line-height: 1.12">3 of 5 correct</h1>
+      <div role="img" aria-label="Three correct answers and two to repeat" style="display: flex; gap: 8px; max-width: 420px">
+        <span style="flex: 1; height: 56px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 4px 0 #D9AC0B"></span>
+        <span style="flex: 1; height: 56px; border-radius: 10px; background: #2340D9; box-shadow: 0 4px 0 #D9AC0B"></span>
+        <span style="flex: 1; height: 56px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 4px 0 #D9AC0B"></span>
+        <span style="flex: 1; height: 56px; border-radius: 10px; background: #2340D9; box-shadow: 0 4px 0 #D9AC0B"></span>
+        <span style="flex: 1; height: 56px; border-radius: 10px; background: #2340D9; box-shadow: 0 4px 0 #D9AC0B"></span>
+      </div>
+      <p style="margin: 0; font-size: 18px; max-width: 40ch">Two words need more practice. They will come first in your next round.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <a href="Translate.dc.html" style="display: flex; align-items: center; min-height: 54px; padding: 0 26px; border-radius: 10px; background: #2340D9; color: #FFFFFF; font-weight: 600; text-decoration: none">Practise again</a>
+        <a href="Vocabulary.dc.html" style="display: flex; align-items: center; min-height: 54px; padding: 0 22px; border-radius: 10px; background: #FFFFFF; color: #17172E; font-weight: 600; text-decoration: none">Back to vocabulary</a>
+      </div>
+    </section>
+    <main style="flex: 1.2 1 340px; min-width: 0; box-sizing: border-box; padding: clamp(28px, 4vw, 56px) clamp(16px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 32px">
+      <section>
+        <h2 style="margin: 0 0 6px; font-size: 24px">Repeat these</h2>
+        <ul style="list-style: none; margin: 0; padding: 0">
+          <li style="padding: 14px 0; border-bottom: 1px solid #C9C7BE"><strong style="font-size: 20px">vergadering</strong> <span lang="ru">совещание</span><div style="color: #5A5A70">You wrote “встреча”. That is a more general word.</div></li>
+          <li style="padding: 14px 0; border-bottom: 1px solid #C9C7BE"><strong style="font-size: 20px">borrow</strong> <span lang="ru">брать взаймы</span><div style="color: #5A5A70">Remember “did” in questions about the past.</div></li>
+        </ul>
+      </section>
+      <section>
+        <h2 style="margin: 0 0 6px; font-size: 24px">You know these</h2>
+        <ul style="list-style: none; margin: 0; padding: 0">
+          <li style="padding: 10px 0; border-bottom: 1px solid #E3E1DA"><strong>afspraak</strong> <span lang="ru">встреча, запись</span></li>
+          <li style="padding: 10px 0; border-bottom: 1px solid #E3E1DA"><strong>delay</strong> <span lang="ru">задержка</span></li>
+          <li style="padding: 10px 0; border-bottom: 1px solid #E3E1DA"><strong>huis</strong> <span lang="ru">дом</span></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

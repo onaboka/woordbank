@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in and register</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#2340D9}a:hover{color:#17172E}
+:focus-visible{outline:3px solid #2340D9;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; font-family: Onest, system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: #17172E; background: #FFFFFF">
+  <section style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: clamp(24px, 4vw, 56px); background: #FFD43B; display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+    <div style="font-family: Unbounded, sans-serif; font-weight: 600; font-size: 20px">Woordbank</div>
+    <div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 14px 12px; max-width: 520px; font-family: Unbounded, sans-serif; font-weight: 500; font-size: clamp(22px, 2.7vw, 34px); line-height: 1.2">
+      <span style="padding: 14px 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 4px 0 #D9AC0B; transform: rotate(-3deg)">ik</span>
+      <span style="padding: 14px 20px; border-radius: 10px; background: #2340D9; color: #FFFFFF; box-shadow: 0 4px 0 #D9AC0B; transform: rotate(2deg)">learn</span>
+      <span style="padding: 14px 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 4px 0 #D9AC0B; transform: rotate(-1deg)">elke dag</span>
+      <span style="padding: 14px 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 4px 0 #D9AC0B; transform: rotate(2deg)">new</span>
+      <span style="padding: 14px 20px; border-radius: 10px; background: #C24100; color: #FFFFFF; box-shadow: 0 4px 0 #D9AC0B; transform: rotate(-2deg)">woorden</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 460px">
+      <h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 600; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.12">Your English and Dutch words in one place</h1>
+      <p style="margin: 0; font-size: 18px">Save new words with a Russian translation, then practise them in short tasks checked by AI.</p>
+    </div>
+  </section>
+  <main style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; padding: clamp(24px, 4vw, 56px); display: flex; align-items: center; justify-content: center">
+    <div style="width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: #F1F0EC">
+        <button type="button" aria-pressed="{{ isLogin }}" onClick="{{ showLogin }}" style="min-height: 44px; border: 0; border-radius: 9px; font: inherit; font-weight: 600; color: #17172E; cursor: pointer; background: {{ loginBg }}">Log in</button>
+        <button type="button" aria-pressed="{{ isRegister }}" onClick="{{ showRegister }}" style="min-height: 44px; border: 0; border-radius: 9px; font: inherit; font-weight: 600; color: #17172E; cursor: pointer; background: {{ registerBg }}">Register</button>
+      </div>
+      <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 18px">
+          <h2 style="margin: 0; font-size: 28px; line-height: 1.2">Welcome back</h2>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="login-email" style="font-weight: 600">Email</label>
+            <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" style="min-height: 50px; box-sizing: border-box; padding: 0 14px; border: 1.5px solid #8A8A9C; border-radius: 10px; font: inherit; color: inherit; background: #FFFFFF">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; gap: 12px"><label for="login-pass" style="font-weight: 600">Password</label><a href="#login-email">Forgot password?</a></div>
+            <input id="login-pass" type="password" autocomplete="current-password" style="min-height: 50px; box-sizing: border-box; padding: 0 14px; border: 1.5px solid #8A8A9C; border-radius: 10px; font: inherit; color: inherit; background: #FFFFFF">
+          </div>
+          <a href="Vocabulary.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 10px; background: #2340D9; color: #FFFFFF; font-weight: 600; text-decoration: none">Log in</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isRegister }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 18px">
+          <h2 style="margin: 0; font-size: 28px; line-height: 1.2">Create your account</h2>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="reg-name" style="font-weight: 600">Name</label>
+            <input id="reg-name" type="text" autocomplete="name" style="min-height: 50px; box-sizing: border-box; padding: 0 14px; border: 1.5px solid #8A8A9C; border-radius: 10px; font: inherit; color: inherit; background: #FFFFFF">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="reg-email" style="font-weight: 600">Email</label>
+            <input id="reg-email" type="email" autocomplete="email" placeholder="you@example.com" style="min-height: 50px; box-sizing: border-box; padding: 0 14px; border: 1.5px solid #8A8A9C; border-radius: 10px; font: inherit; color: inherit; background: #FFFFFF">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="reg-pass" style="font-weight: 600">Password</label>
+            <input id="reg-pass" type="password" autocomplete="new-password" style="min-height: 50px; box-sizing: border-box; padding: 0 14px; border: 1.5px solid #8A8A9C; border-radius: 10px; font: inherit; color: inherit; background: #FFFFFF">
+            <span style="font-size: 14px; color: #5A5A70">At least 8 characters</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="reg-lang" style="font-weight: 600">Translate words into</label>
+            <select id="reg-lang" style="min-height: 50px; padding: 0 12px; border: 1.5px solid #8A8A9C; border-radius: 10px; font: inherit; color: inherit; background: #FFFFFF"><option>Русский</option><option>Українська</option><option>Polski</option></select>
+          </div>
+          <a href="Vocabulary.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 10px; background: #2340D9; color: #FFFFFF; font-weight: 600; text-decoration: none">Create account</a>
+        </div>
+      </sc-if>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'login' }; }
+  renderVals() {
+    const login = this.state.mode === 'login';
+    return {
+      isLogin: login, isRegister: !login,
+      loginBg: login ? '#FFFFFF' : 'transparent', registerBg: login ? 'transparent' : '#FFFFFF',
+      showLogin: () => this.setState({ mode: 'login' }),
+      showRegister: () => this.setState({ mode: 'register' })
+    };
+  }
+}
+</script>
+</body>
+</html>
