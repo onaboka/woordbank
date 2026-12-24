@@ -27,6 +27,6 @@ class WordFactory extends Factory
 
     public function withSentence(string $text, ?string $translation = null): static
     {
-        return $this->afterCreating(fn (Word $word) => $word->sentences()->create(compact('text', 'translation')));
+        return $this->afterCreating(fn (Word $word) => $word->sentences()->create(['text' => $text, 'translation' => $translation]));
     }
 }

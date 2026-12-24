@@ -45,6 +45,11 @@ class User extends Authenticatable
         return $this->hasMany(Note::class);
     }
 
+    public function practiceRounds(): HasMany
+    {
+        return $this->hasMany(PracticeRound::class);
+    }
+
     public function addDefaultTags(): void
     {
         $this->tags()->createMany(array_map(fn (string $name) => ['name' => $name], Tag::DEFAULTS));

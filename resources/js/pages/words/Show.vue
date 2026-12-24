@@ -40,6 +40,14 @@ function edit() {
 
 const save = () => form.put(`/words/${props.word.id}`, { onSuccess: () => (editing.value = false) });
 
+const starting = ref(false);
+const practise = () =>
+    router.post(
+        '/practice',
+        { word: props.word.id },
+        { onStart: () => (starting.value = true), onFinish: () => (starting.value = false) },
+    );
+
 async function askRemove() {
     confirming.value = true;
     await nextTick();
@@ -143,6 +151,7 @@ const remove = () =>
                         >
                     </div>
                     <div class="flex flex-wrap gap-3">
+                        <UiButton :busy="starting" @click="practise">Practise this word</UiButton>
                         <UiButton href="/words/create" variant="soft">Add new word</UiButton>
                     </div>
                 </div>
