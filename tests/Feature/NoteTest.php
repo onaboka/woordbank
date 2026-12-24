@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Note;
+use App\Models\User;
+use App\Models\Word;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
+use Tests\TestCase;
+
+class NoteTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->user = User::factory()->create();
+        $this->actingAs($this->user);
+    }
+
+    public function test_a_note_can_be_created_edited_and_removed(): void
+    {
+        $this->get('/notes')->assertRedirect('/notes/create');
+        $this->post('/notes', ['body' => ''])->assertSessionHasErrors('body');
+        $this->post('/notes', ['body' => "De trein.\nThe bus."]);
+        $note = $this->user->notes()->sole();
+
+        $this->get("/notes/{$note->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Notes')->where('note.body', "De trein.\nThe bus.")->where('notes.0.title', 'De trein.'));
+
+        $this->put("/notes/{$note->id}", ['body' => 'New text.'])->assertRedirect("/notes/{$note->id}");
+        $this->assertSame('New text.', $note->fresh()->body);
+
+        $this->delete("/notes/{$note->id}")->assertRedirect('/notes');
+        $this->assertModelMissing($note);
+    }
+
+    public function test_a_user_cannot_reach_notes_of_another_user(): void
+    {
+        /** @var Note $note */
+        $note = User::factory()->create()->notes()->create(['body' => 'Private']);
+
+        $this->get("/notes/{$note->id}")->assertNotFound();
+        $this->put("/notes/{$note->id}", ['body' => 'Mine'])->assertNotFound();
+        $this->delete("/notes/{$note->id}")->assertNotFound();
+        $this->get('/notes/create')->assertInertia(fn (AssertableInertia $page) => $page->has('notes', 0));
+        $this->assertSame('Private', $note->fresh()->body);
+    }
+
+    public function test_ai_suggests_cards_for_picked_words(): void
+    {
+        $this->postJson('/ai/picks', ['picks' => [
+            ['text' => 'rustige', 'sentence' => 'We zoeken een rustige buurt.'],
+            ['text' => 'umbrella', 'sentence' => 'Can you lend me your umbrella?'],
+            ['text' => 'weather', 'sentence' => 'The weather is good.'],
+        ]])->assertOk()
+            ->assertJsonPath('cards.0', ['language' => 'nl', 'word' => 'rustig', 'translation' => 'спокойный', 'description' => 'Quiet, without noise or stress.', 'article' => '', 'plural' => ''])
+            ->assertJsonPath('cards.1.translation', 'зонт')
+            ->assertJsonPath('cards.2.language', 'en');
+    }
+
+    public function test_picked_words_are_saved_with_the_whole_sentence(): void
+    {
+        $card = ['language' => 'nl', 'word' => 'trein', 'translation' => 'поезд', 'description' => 'It moves on rails.', 'article' => 'de', 'plural' => 'treinen', 'sentence' => 'De trein heeft vertraging.'];
+
+        $this->post('/words/batch', ['words' => [$card, ['word' => 'vertraging', 'article' => ''] + $card]])->assertSessionHasNoErrors();
+
+        $word = $this->user->words()->where('word', 'trein')->sole();
+        $this->assertSame('de', $word->article);
+        $this->assertSame('De trein heeft vertraging.', $word->sentences()->sole()->text);
+        $this->assertSame(2, $this->user->words()->count());
+    }
+
+    public function test_nothing_is_saved_when_one_picked_word_is_a_duplicate(): void
+    {
+        Word::factory()->for($this->user)->create(['language' => 'nl', 'word' => 'trein']);
+        $card = fn (string $word) => ['language' => 'nl', 'word' => $word, 'translation' => 'слово', 'sentence' => 'Een zin.'];
+
+        $this->post('/words/batch', ['words' => [$card('bus'), $card('Trein')]])->assertSessionHasErrors('words.1.word');
+        $this->post('/words/batch', ['words' => [$card('bus'), $card('Bus')]])->assertSessionHasErrors('words.1.word');
+        $this->assertSame(1, $this->user->words()->count());
+    }
+}

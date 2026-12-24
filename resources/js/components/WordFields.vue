@@ -2,7 +2,7 @@
 import { Link, type InertiaForm } from '@inertiajs/vue3';
 import { nextTick, ref, watch } from 'vue';
 import { requestJson } from '@/lib/http';
-import type { Tag, WordFormData } from '@/types';
+import type { Article, Tag, WordFormData } from '@/types';
 import AppIcon from './AppIcon.vue';
 import FormField from './FormField.vue';
 import NewTag from './NewTag.vue';
@@ -41,6 +41,89 @@ watch(
     },
 );
 
+// "Fill in with AI": empty fields are filled, text from the user is never replaced without asking.
+type FillKey = 'translation' | 'description' | 'article' | 'plural' | 'sentence';
+interface Suggestion {
+    translation: string;
+    description: string;
+    article: Article | '';
+    plural: string;
+    sentence: string;
+    sentence_translation: string;
+}
+const fillLabels: Record<FillKey, string> = {
+    translation: 'Russian translation',
+    description: 'Description',
+    article: 'Article',
+    plural: 'Plural',
+    sentence: 'Sentence',
+};
+const filling = ref(false);
+const hint = ref('');
+const aiError = ref('');
+const conflicts = ref<{ key: FillKey; value: string; apply: () => void }[]>([]);
+const fromAi: Partial<Record<FillKey, string>> = {};
+
+async function fill() {
+    const { form } = props;
+    if (!form.word.trim()) {
+        document.getElementById('w-word')?.focus();
+        aiError.value = 'Write a word first.';
+        return;
+    }
+    const asked = { language: form.language, word: form.word.trim() };
+    filling.value = true;
+    aiError.value = hint.value = '';
+    conflicts.value = [];
+    try {
+        const suggestion = await requestJson<Suggestion>('/ai/word', asked);
+        if (asked.language !== form.language || asked.word !== form.word.trim()) {
+            hint.value = 'You changed the word. Ask AI again.';
+            return;
+        }
+        apply(suggestion);
+    } catch (error) {
+        aiError.value = (error as Error).message;
+    } finally {
+        filling.value = false;
+    }
+}
+
+function apply(suggestion: Suggestion) {
+    const { form } = props;
+    if (!form.sentences.length) form.sentences.push({ text: '', translation: '' });
+
+    const current = (key: FillKey) => (key === 'sentence' ? form.sentences[0].text : form[key]).trim();
+    const write = (key: FillKey) => {
+        if (key === 'sentence') form.sentences[0] = { text: suggestion.sentence, translation: suggestion.sentence_translation };
+        else if (key === 'article') form.article = suggestion.article;
+        else form[key] = suggestion[key];
+        fromAi[key] = suggestion[key];
+    };
+
+    for (const key of Object.keys(fillLabels) as FillKey[]) {
+        const value = suggestion[key];
+        const typed = current(key);
+        if (!value || value === typed) continue;
+        // A sentence translation without a sentence is also text from the user.
+        const free = !typed && (key !== 'sentence' || !form.sentences[0].translation.trim());
+        if (free || typed === fromAi[key]) write(key);
+        else {
+            conflicts.value.push({
+                key,
+                value,
+                apply: () => {
+                    write(key);
+                    dismiss(key);
+                },
+            });
+        }
+    }
+    hint.value = 'Suggested by AI. Check everything before you save.';
+}
+
+const dismiss = (key: FillKey) => (conflicts.value = conflicts.value.filter((item) => item.key !== key));
+
 async function addSentence() {
     props.form.sentences.push({ text: '', translation: '' });
     await nextTick();
@@ -76,6 +159,7 @@ function selectNewTag(name: string) {
                     autocomplete="off"
                     class="field min-h-[52px] flex-[1_1_200px] text-xl font-semibold"
                 />
+                <UiButton variant="soft" :busy="filling" @click="fill">{{ filling ? 'AI is writing…' : 'Fill in with AI' }}</UiButton>
             </div>
         </FormField>
         <p v-if="duplicate" role="status" class="rounded-[10px] bg-almost-soft px-4 py-2.5 text-almost">
@@ -84,6 +168,25 @@ function selectNewTag(name: string) {
             (<span lang="ru">{{ duplicate.translation }}</span
             >) in this language.
         </p>
+        <span role="status" class="text-sm text-muted empty:hidden">{{ hint }}</span>
+        <p v-if="aiError" role="alert" class="rounded-[10px] bg-danger-soft px-4 py-2.5">{{ aiError }}</p>
+        <section v-if="conflicts.length" aria-label="AI suggestions" class="rounded-xl bg-blue-soft px-4 py-3">
+            <p class="font-semibold">You already wrote something here. Use the AI text instead?</p>
+            <ul>
+                <li v-for="item in conflicts" :key="item.key" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 py-2">
+                    <span class="min-w-0 flex-[1_1_200px] [overflow-wrap:anywhere]">
+                        <span class="block text-sm text-muted">{{ fillLabels[item.key] }}</span
+                        >{{ item.value }}
+                    </span>
+                    <span class="flex gap-2">
+                        <UiButton size="sm" :aria-label="`Use AI text for ${fillLabels[item.key]}`" @click="item.apply">Use this</UiButton>
+                        <UiButton variant="white" size="sm" :aria-label="`Keep my ${fillLabels[item.key]}`" @click="dismiss(item.key)"
+                            >Keep mine</UiButton
+                        >
+                    </span>
+                </li>
+            </ul>
+        </section>
     </div>
 
     <FormField v-slot="{ control }" id="w-ru" label="Russian translation" :error="form.errors.translation">

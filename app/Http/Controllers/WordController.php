@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Language;
+use App\Http\Requests\PickedWordsRequest;
 use App\Http\Requests\VocabularyRequest;
 use App\Http\Requests\WordRequest;
 use App\Models\Word;
@@ -11,6 +12,7 @@ use App\Services\VocabularyList;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -48,6 +50,18 @@ class WordController extends Controller
         $word = $save->create($request->user(), $request->validated());
 
         return redirect()->route('words.show', $word)->with('status', "“{$word->word}” was saved.");
+    }
+
+    /** Saves the words that were picked in a note. */
+    public function storeMany(PickedWordsRequest $request, SaveWord $save): RedirectResponse
+    {
+        $words = $request->words();
+        DB::transaction(fn () => $words->each(fn (array $word) => $save->create($request->user(), $word)));
+
+        $count = $words->count();
+
+        return redirect()->route('words.index', ['sort' => 'new'])
+            ->with('status', $count === 1 ? '1 word was saved.' : "{$count} words were saved.");
     }
 
     public function show(Request $request, Word $word): Response

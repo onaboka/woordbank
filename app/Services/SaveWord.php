@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\Word;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -27,7 +28,7 @@ class SaveWord
     {
         try {
             return DB::transaction(function () use ($word, $data): Word {
-                $word->fill($data)->save();
+                $word->fill(Arr::only($data, $word->getFillable()))->save();
                 $word->tags()->sync($data['tags'] ?? []);
 
                 $word->sentences()->delete();

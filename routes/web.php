@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\AiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\NoteController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\WordController;
 use Illuminate\Support\Facades\Route;
@@ -26,5 +28,9 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('words/duplicate', [WordController::class, 'duplicate'])->name('words.duplicate');
     Route::resource('words', WordController::class)->except('edit')->whereNumber('word');
+    Route::post('words/batch', [WordController::class, 'storeMany'])->name('words.batch');
+    Route::resource('notes', NoteController::class)->except('edit')->whereNumber('note');
+    Route::post('ai/word', [AiController::class, 'word'])->name('ai.word');
+    Route::post('ai/picks', [AiController::class, 'picks'])->name('ai.picks');
     Route::resource('tags', TagController::class)->only('index', 'store', 'update', 'destroy')->whereNumber('tag');
 });
