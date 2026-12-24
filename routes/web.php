@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\TagController;
+use App\Http\Controllers\WordController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/words');
@@ -22,5 +24,7 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::inertia('words', 'words/Index')->name('words.index');
+    Route::get('words/duplicate', [WordController::class, 'duplicate'])->name('words.duplicate');
+    Route::resource('words', WordController::class)->except('edit')->whereNumber('word');
+    Route::resource('tags', TagController::class)->only('index', 'store', 'update', 'destroy')->whereNumber('tag');
 });

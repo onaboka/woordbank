@@ -7,6 +7,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,7 +20,12 @@ class RegisterController extends Controller
 
     public function store(RegisterRequest $request): RedirectResponse
     {
-        $user = User::create($request->validated());
+        $user = DB::transaction(function () use ($request): User {
+            $user = User::create($request->validated());
+            $user->addDefaultTags();
+
+            return $user;
+        });
 
         Auth::login($user, remember: true);
         $request->session()->regenerate();
