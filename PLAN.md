@@ -7,7 +7,7 @@ A local web app to learn English and Dutch words from Russian.
 - [x] 3. Vocabulary, words and tags
 - [x] 4. AI service and notes
 - [x] 5. Practice, results and repetition
-- [ ] 6. Seeder, responsive check, README and final check
+- [x] 6. Seeder, responsive check, README and final check
 
 ## How it is built
 
