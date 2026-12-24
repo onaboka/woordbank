@@ -3,7 +3,7 @@
 A local web app to learn English and Dutch words from Russian.
 
 - [x] 1. Docker, Laravel, Vue, a page that opens
-- [ ] 2. Authentication, layout and shared components
+- [x] 2. Authentication, layout and shared components
 - [ ] 3. Vocabulary, words and tags
 - [ ] 4. AI service and notes
 - [ ] 5. Practice, results and repetition
