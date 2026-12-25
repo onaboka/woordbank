@@ -52,7 +52,7 @@ interface Suggestion {
     sentence_translation: string;
 }
 const fillLabels: Record<FillKey, string> = {
-    translation: 'Russian translation',
+    translation: 'Your own translation',
     description: 'Description',
     article: 'Article',
     plural: 'Plural',
@@ -189,7 +189,7 @@ function selectNewTag(name: string) {
         </section>
     </div>
 
-    <FormField v-slot="{ control }" id="w-ru" label="Russian translation" :error="form.errors.translation">
+    <FormField v-slot="{ control }" id="w-ru" label="Your own translation" :error="form.errors.translation">
         <input v-model="form.translation" v-bind="control" lang="ru" maxlength="255" autocomplete="off" class="field" />
     </FormField>
 
@@ -235,8 +235,8 @@ function selectNewTag(name: string) {
                 v-model="sentence.translation"
                 lang="ru"
                 maxlength="500"
-                :aria-label="`Russian translation of sentence ${index + 1}`"
-                placeholder="Russian translation (optional)"
+                :aria-label="`Your own of sentence ${index + 1}`"
+                placeholder="Your own (optional)"
                 class="field"
             />
         </div>
