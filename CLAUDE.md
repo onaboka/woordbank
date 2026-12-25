@@ -40,4 +40,6 @@ Other Docker projects run on this computer. They are not ours.
 - A practice task has a `prompt` (sent to the browser) and a `solution` (never sent before the answer). All checking is on the server.
 - The first answer to a task counts for the results and the Leitner box (1 to 5, columns on `words`). All answers are kept in `attempts`.
 - Tests always use the fake AI and `woordbank_testing`. `tests/TestCase.php` stops if the database is another one.
+- Profile photos are private files in `storage/app/private/photos`, shown only to their owner by `/profile/photo`. The browser makes them square and small before the upload.
+- `native_language` on the profile is only information. The app still translates into Russian.
 - Add a package only with a clear reason.

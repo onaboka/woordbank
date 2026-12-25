@@ -7,7 +7,7 @@ export interface Tag {
 }
 
 export interface SharedProps {
-    user: { id: number; name: string } | null;
+    user: { id: number; name: string; photo: string | null } | null;
     demoAi: boolean;
     status: string | null;
     [key: string]: unknown;

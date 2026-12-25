@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import DemoAiLabel from '@/components/DemoAiLabel.vue';
+import UserPhoto from '@/components/UserPhoto.vue';
+import type { SharedProps } from '@/types';
 
-defineProps<{ title: string; active: 'vocabulary' | 'notes' | 'practice' }>();
+defineProps<{ title: string; active: 'vocabulary' | 'notes' | 'practice' | 'profile' }>();
+const page = usePage<SharedProps>();
 
 const items = [
     { key: 'vocabulary', label: 'Vocabulary', href: '/words' },
@@ -29,8 +32,19 @@ const items = [
                     >{{ item.label }}</Link
                 >
             </nav>
-            <div class="flex items-center gap-4 max-sm:ml-auto">
+            <div class="flex items-center gap-4 max-sm:ml-auto max-sm:gap-3">
                 <DemoAiLabel />
+                <Link
+                    v-if="page.props.user"
+                    href="/profile"
+                    aria-label="Your profile"
+                    title="Your profile"
+                    :aria-current="active === 'profile' ? 'page' : undefined"
+                    class="rounded-full"
+                    :class="active === 'profile' && 'ring-3 ring-sun'"
+                >
+                    <UserPhoto :name="page.props.user.name" :photo="page.props.user.photo" class="size-11" />
+                </Link>
                 <Link href="/logout" method="post" as="button" class="min-h-[44px] font-medium hover:text-blue">Log out</Link>
             </div>
         </header>
