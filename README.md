@@ -14,29 +14,54 @@ docker compose up
 ```
 
 The first start takes a few minutes.
+The first time, also do the steps in [Set up the domain](#set-up-the-domain).
+Then open https://woordbank.local
 
-Then do these two steps once. They ask for your Mac password.
+On Linux, if your user id is not 1000, add your ids to `.env` before the first start:
+`HOST_UID` (see `id -u`) and `HOST_GID` (see `id -g`).
 
-1. Tell your computer where `woordbank.local` is:
+## Set up the domain
+
+The app opens at https://woordbank.local. This name works only on your computer.
+Do these steps once, in the project folder, after the first start. They ask for your password.
+
+### 1. Add the name to your computer
 
 ```bash
-printf '127.0.0.1 woordbank.local\n::1 woordbank.local\n' | sudo tee -a /etc/hosts
+grep -q 'woordbank\.local' /etc/hosts || printf '127.0.0.1 woordbank.local\n::1 woordbank.local\n' | sudo tee -a /etc/hosts
 ```
 
-2. Trust the certificate, so the browser shows no warning:
+### 2. Trust the certificate
+
+The app makes its own certificate on the first start: `docker/proxy/certs/woordbank.local.crt`.
+Trust it, so the browser shows no warning. On macOS:
 
 ```bash
 sudo security add-trusted-cert -d -r trustRoot -p ssl -k /Library/Keychains/System.keychain docker/proxy/certs/woordbank.local.crt
 ```
 
-Restart your browser and open https://woordbank.local
+On Linux, import the file in your browser settings.
 
-The certificate is made on your computer and works only for this name. It is valid for 800 days.
-After that the app makes a new one when it starts, and you do step 2 again.
-On Linux, step 2 is different: import the file in your browser settings.
+### 3. Check it
 
-On Linux, if your user id is not 1000, add your ids to `.env` before the first start:
-`HOST_UID` (see `id -u`) and `HOST_GID` (see `id -g`).
+```bash
+curl -I https://woordbank.local/login
+```
+
+You should see `200`. Quit your browser completely, open it again, and go to https://woordbank.local
+
+### If it does not open
+
+| Problem | What to do |
+| --- | --- |
+| "Server not found" or "Could not resolve host" | Do step 1. |
+| "Connection refused" | Start the app: `docker compose up -d`. |
+| "Not secure" or a certificate warning | Do step 2, then restart the browser. |
+| Port 443 is taken | See [Change the ports](#change-the-ports). |
+
+The certificate works only for this name and is valid for 800 days.
+When it has expired, run `docker compose restart app`, then `docker compose restart proxy`, and do step 2 again.
+Never share or commit the files in `docker/proxy/certs`.
 
 ## Load demo data
 
