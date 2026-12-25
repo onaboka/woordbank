@@ -8,7 +8,7 @@ Laravel 13, PostgreSQL 18, Inertia, Vue 3 + TypeScript, Tailwind 4, Vite. Only l
 Run everything in the containers, never on the host.
 
 ```bash
-docker compose up -d                                  # start: http://localhost:18473
+docker compose up -d                                  # start: https://woordbank.local
 docker compose exec app php artisan test              # tests (database woordbank_testing)
 docker compose exec app vendor/bin/pint               # PHP code style
 docker compose exec vite npm run typecheck            # TypeScript
@@ -32,6 +32,7 @@ Other Docker projects run on this computer. They are not ours.
 ## Main decisions
 
 - `design/` is the visual source. Do not edit it. Colours and fonts are tokens in `resources/css/app.css`.
+- The address is https://woordbank.local. The `proxy` service (Caddy) is the only way in: APP_PORT (443) for the app, VITE_PORT for Vite. The certificate is made by `docker/app/start.sh`. The name in `/etc/hosts` and the trust need `sudo`, so the user does them (see README).
 - Controllers are thin: form requests validate, policies check the owner (another user's record gives 404), services in `app/Services` do the work.
 - No separate API. Inertia props, plus a few JSON routes for AI help and the duplicate check.
 - AI: `Ai` handles the rate limit, one retry and schema validation, and calls an `AiDriver` (`fake` or `anthropic`). It uses Laravel's HTTP client, no SDK. User text is data, never instructions. Never log or commit the API key.

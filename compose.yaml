@@ -16,10 +16,8 @@ services:
       # DB_PORT in .env is only the port on your computer.
       DB_HOST: db
       DB_PORT: 5432
-      APP_PORT: ${APP_PORT:-18473}
+      APP_PORT: ${APP_PORT:-443}
       VITE_PORT: ${VITE_PORT:-15473}
-    ports:
-      - "127.0.0.1:${APP_PORT:-18473}:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -41,16 +39,33 @@ services:
     volumes:
       - .:/app
     environment:
-      APP_PORT: ${APP_PORT:-18473}
+      APP_PORT: ${APP_PORT:-443}
       VITE_PORT: ${VITE_PORT:-15473}
-    ports:
-      - "127.0.0.1:${VITE_PORT:-15473}:5173"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/@vite/client').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 3s
       timeout: 5s
       retries: 10
       start_period: 300s
+
+  # The only way in from your computer: https://woordbank.local
+  proxy:
+    image: caddy:2-alpine
+    volumes:
+      - ./docker/proxy:/etc/caddy:ro
+    ports:
+      - "127.0.0.1:${APP_PORT:-443}:443"
+      - "127.0.0.1:${VITE_PORT:-15473}:5173"
+    extra_hosts:
+      - "woordbank.local:127.0.0.1" # for the health check
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--no-check-certificate", "-O", "/dev/null", "https://woordbank.local/up"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   db:
     image: postgres:18

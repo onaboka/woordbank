@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [HandleInertiaRequests::class]);
+        // Only our own HTTPS proxy can reach the app.
+        $middleware->trustProxies(at: '*');
         $middleware->redirectUsersTo('/words');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

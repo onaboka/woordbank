@@ -13,7 +13,27 @@ cp .env.example .env
 docker compose up
 ```
 
-The first start takes a few minutes. It is ready when http://localhost:18473 opens.
+The first start takes a few minutes.
+
+Then do these two steps once. They ask for your Mac password.
+
+1. Tell your computer where `woordbank.local` is:
+
+```bash
+printf '127.0.0.1 woordbank.local\n::1 woordbank.local\n' | sudo tee -a /etc/hosts
+```
+
+2. Trust the certificate, so the browser shows no warning:
+
+```bash
+sudo security add-trusted-cert -d -r trustRoot -p ssl -k /Library/Keychains/System.keychain docker/proxy/certs/woordbank.local.crt
+```
+
+Restart your browser and open https://woordbank.local
+
+The certificate is made on your computer and works only for this name. It is valid for 800 days.
+After that the app makes a new one when it starts, and you do step 2 again.
+On Linux, step 2 is different: import the file in your browser settings.
 
 On Linux, if your user id is not 1000, add your ids to `.env` before the first start:
 `HOST_UID` (see `id -u`) and `HOST_GID` (see `id -g`).
@@ -81,11 +101,12 @@ The app uses these ports, only on `127.0.0.1`:
 
 | Setting     | Port  | For             |
 | ----------- | ----- | --------------- |
-| `APP_PORT`  | 18473 | the app         |
+| `APP_PORT`  | 443   | the app         |
 | `VITE_PORT` | 15473 | scripts, styles |
 | `DB_PORT`   | 25473 | the database    |
 
 If a port is taken, choose another number in `.env` and run `docker compose up` again.
+If `APP_PORT` is not 443, the address needs it too, for example `https://woordbank.local:8443`. Change `APP_URL` the same way.
 
 To open the database with your own tool, use host `127.0.0.1`, port `25473`, and `woordbank` as the database, user and password.
 
