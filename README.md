@@ -13,10 +13,55 @@ cp .env.example .env
 docker compose up
 ```
 
-The first start takes a few minutes. It is ready when http://localhost:18473 opens.
+The first start takes a few minutes.
+The first time, also do the steps in [Set up the domain](#set-up-the-domain).
+Then open https://woordbank.local
 
 On Linux, if your user id is not 1000, add your ids to `.env` before the first start:
 `HOST_UID` (see `id -u`) and `HOST_GID` (see `id -g`).
+
+## Set up the domain
+
+The app opens at https://woordbank.local. This name works only on your computer.
+Do these steps once, in the project folder, after the first start. They ask for your password.
+
+### 1. Add the name to your computer
+
+```bash
+grep -q 'woordbank\.local' /etc/hosts || printf '127.0.0.1 woordbank.local\n::1 woordbank.local\n' | sudo tee -a /etc/hosts
+```
+
+### 2. Trust the certificate
+
+The app makes its own certificate on the first start: `docker/proxy/certs/woordbank.local.crt`.
+Trust it, so the browser shows no warning. On macOS:
+
+```bash
+sudo security add-trusted-cert -d -r trustRoot -p ssl -k /Library/Keychains/System.keychain docker/proxy/certs/woordbank.local.crt
+```
+
+On Linux, import the file in your browser settings.
+
+### 3. Check it
+
+```bash
+curl -I https://woordbank.local/login
+```
+
+You should see `200`. Quit your browser completely, open it again, and go to https://woordbank.local
+
+### If it does not open
+
+| Problem | What to do |
+| --- | --- |
+| "Server not found" or "Could not resolve host" | Do step 1. |
+| "Connection refused" | Start the app: `docker compose up -d`. |
+| "Not secure" or a certificate warning | Do step 2, then restart the browser. |
+| Port 443 is taken | See [Change the ports](#change-the-ports). |
+
+The certificate works only for this name and is valid for 800 days.
+When it has expired, run `docker compose restart app`, then `docker compose restart proxy`, and do step 2 again.
+Never share or commit the files in `docker/proxy/certs`.
 
 ## Load demo data
 
@@ -81,11 +126,12 @@ The app uses these ports, only on `127.0.0.1`:
 
 | Setting     | Port  | For             |
 | ----------- | ----- | --------------- |
-| `APP_PORT`  | 18473 | the app         |
+| `APP_PORT`  | 443   | the app         |
 | `VITE_PORT` | 15473 | scripts, styles |
 | `DB_PORT`   | 25473 | the database    |
 
 If a port is taken, choose another number in `.env` and run `docker compose up` again.
+If `APP_PORT` is not 443, the address needs it too, for example `https://woordbank.local:8443`. Change `APP_URL` the same way.
 
 To open the database with your own tool, use host `127.0.0.1`, port `25473`, and `woordbank` as the database, user and password.
 

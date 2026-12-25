@@ -1,0 +1,21 @@
+# HTTPS for https://woordbank.local. The certificate is made by docker/app/start.sh.
+{
+	admin off
+	persist_config off
+	auto_https disable_redirects
+}
+
+(certificate) {
+	tls /etc/caddy/certs/woordbank.local.crt /etc/caddy/certs/woordbank.local.key
+}
+
+https://woordbank.local {
+	import certificate
+	reverse_proxy app:8000
+}
+
+# Vite: scripts, styles and hot reload.
+https://woordbank.local:5173 {
+	import certificate
+	reverse_proxy vite:5173
+}
