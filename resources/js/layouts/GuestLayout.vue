@@ -35,7 +35,7 @@ const cards = [
                 <h1 class="font-display text-[clamp(28px,3.2vw,42px)] leading-[1.12] font-semibold">
                     Your English and Dutch words in one place
                 </h1>
-                <p class="text-lg">Save new words with a Russian translation, then practise them in short tasks checked by AI.</p>
+                <p class="text-lg">Save new words with your own translation, then practise them in short tasks checked by AI.</p>
             </div>
         </section>
         <main class="flex min-w-0 flex-[1_1_340px] items-center justify-center p-[clamp(24px,4vw,56px)]">
