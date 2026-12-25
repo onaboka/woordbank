@@ -4,11 +4,13 @@ use App\Http\Controllers\AiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\WordController;
+use App\Services\ExportWords;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/words');
@@ -33,6 +35,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
     Route::post('profile/photo', [ProfileController::class, 'storePhoto'])->name('profile.photo.store');
     Route::delete('profile/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+    Route::get('profile/export/{language}/{format}', ExportController::class)->name('profile.export')->whereIn('format', ExportWords::FORMATS);
 
     Route::get('words/duplicate', [WordController::class, 'duplicate'])->name('words.duplicate');
     Route::resource('words', WordController::class)->except('edit')->whereNumber('word');
