@@ -42,4 +42,5 @@ Other Docker projects run on this computer. They are not ours.
 - Tests always use the fake AI and `woordbank_testing`. `tests/TestCase.php` stops if the database is another one.
 - Profile photos are private files in `storage/app/private/photos`, shown only to their owner by `/profile/photo`. The browser makes them square and small before the upload.
 - `native_language` on the profile is only information. The app still translates into Russian.
+- Each note has one language (`en` or `nl`). It is empty only for old notes. The browser sorts and filters the notes list and remembers the choice in `localStorage`.
 - Add a package only with a clear reason.

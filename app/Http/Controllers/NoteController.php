@@ -53,16 +53,21 @@ class NoteController extends Controller
         Gate::authorize('delete', $note);
         $note->delete();
 
-        return redirect()->route('notes.index')->with('status', 'The note was removed.');
+        // Removed from the list while another note is open: stay on that note.
+        $wasOpen = url()->previous() === route('notes.show', $note);
+
+        return ($wasOpen ? redirect()->route('notes.index') : redirect()->back(fallback: route('notes.index')))
+            ->with('status', 'The note was removed.');
     }
 
     private function page(Request $request, ?Note $note): Response
     {
         return Inertia::render('Notes', [
-            'note' => $note?->only('id', 'body'),
+            'note' => $note?->only('id', 'body', 'language'),
             'notes' => $request->user()->notes()->latest('updated_at')->latest('id')->get()->map(fn (Note $item): array => [
                 'id' => $item->id,
                 'title' => Str::limit(Str::before(trim($item->body), "\n"), 60),
+                'language' => $item->language,
                 'date' => $item->updated_at->format('j M Y'),
             ]),
         ]);

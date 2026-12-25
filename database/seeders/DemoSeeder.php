@@ -33,9 +33,10 @@ class DemoSeeder extends Seeder
         ['nl', 'boodschappen', null, null, 'покупки, продукты', 'Food and other things you buy for your home.', 'Daily life', 5, [['Ik doe elke zaterdag boodschappen.', 'Я хожу за продуктами каждую субботу.']]],
     ];
 
+    /** language => text */
     private const NOTES = [
-        "De trein heeft vertraging.\nIk ben mijn sleutel kwijt.\nShe suddenly stopped talking.\nWe zoeken een rustige buurt.\nCan you lend me your umbrella?",
-        "Vandaag is het mooi weer.\nWij huren een appartement in Utrecht.\nThe meeting was cancelled at the last moment.",
+        'nl' => "De trein heeft vertraging.\nIk ben mijn sleutel kwijt.\nWe zoeken een rustige buurt.\nWij huren een appartement in Utrecht.",
+        'en' => "She suddenly stopped talking.\nCan you lend me your umbrella?\nThe meeting was cancelled at the last moment.",
     ];
 
     public function run(SaveWord $save): void
@@ -64,8 +65,8 @@ class DemoSeeder extends Seeder
             ])->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
         }
 
-        foreach (self::NOTES as $body) {
-            $user->notes()->firstOrCreate(['body' => $body]);
+        foreach (self::NOTES as $language => $body) {
+            $user->notes()->firstOrCreate(['body' => $body], ['language' => $language]);
         }
     }
 }
