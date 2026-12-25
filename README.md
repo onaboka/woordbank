@@ -1,6 +1,6 @@
 # Woordbank
 
-Woordbank is a small web app for Russian speakers who learn English and Dutch.
+Woordbank is a small web app who learn English and Dutch.
 Save words, pick new words from your notes, and practise them.
 It runs only on your own computer.
 
