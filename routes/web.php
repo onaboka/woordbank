@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\PracticeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\WordController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,12 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('profile', [ProfileController::class, 'update'])->middleware('throttle:20,1')->name('profile.update');
+    Route::get('profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
+    Route::post('profile/photo', [ProfileController::class, 'storePhoto'])->name('profile.photo.store');
+    Route::delete('profile/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
 
     Route::get('words/duplicate', [WordController::class, 'duplicate'])->name('words.duplicate');
     Route::resource('words', WordController::class)->except('edit')->whereNumber('word');

@@ -14,7 +14,11 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'user' => fn () => $request->user()?->only('id', 'name'),
+            'user' => fn () => ($user = $request->user()) ? [
+                'id' => $user->id,
+                'name' => $user->name,
+                'photo' => $user->photoUrl(),
+            ] : null,
             'demoAi' => config('services.ai.driver') === 'fake',
             'status' => fn () => $request->session()->get('status'),
         ];
