@@ -72,6 +72,12 @@ docker compose exec app php artisan db:seed
 Then log in with `demo@example.com` and the password `password`.
 You can run this again. It adds only what is missing and never deletes anything.
 
+## Export your words
+
+Open your profile (the round picture at the top right) and go to "Export your words".
+Choose English, Dutch or both, and CSV or JSON. Each language gets its own file.
+In CSV, several sentences or tags of one word are separated by ` | `.
+
 ## Stop
 
 Press `Ctrl+C`, or run:

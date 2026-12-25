@@ -2,17 +2,19 @@
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, useTemplateRef } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import ExportWords from '@/components/ExportWords.vue';
 import FormField from '@/components/FormField.vue';
 import StatusMessage from '@/components/StatusMessage.vue';
 import UiButton from '@/components/UiButton.vue';
 import UserPhoto from '@/components/UserPhoto.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { preparePhoto } from '@/lib/photo';
-import type { SharedProps } from '@/types';
+import type { Language, SharedProps } from '@/types';
 
 const props = defineProps<{
     profile: { name: string; email: string; birth_date: string | null; native_language: string | null };
     languages: { value: string; label: string }[];
+    wordCounts: Record<Language, number>;
     today: string;
 }>();
 
@@ -151,6 +153,7 @@ const removePhoto = () =>
                 </div>
                 <div><UiButton type="submit" :busy="form.processing">Save changes</UiButton></div>
             </form>
+            <ExportWords :counts="wordCounts" class="mt-4" />
         </main>
         <ConfirmDialog v-if="removing" title="Remove your photo?" @confirm="removePhoto" @cancel="removing = false" />
     </AppLayout>

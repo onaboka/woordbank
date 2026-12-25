@@ -6,6 +6,7 @@ use App\Enums\NativeLanguage;
 use App\Http\Requests\PhotoRequest;
 use App\Http\Requests\ProfileRequest;
 use App\Models\User;
+use App\Services\ExportWords;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** The logged in user's own page. There is no way to ask for another user's profile. */
 class ProfileController extends Controller
 {
-    public function show(Request $request): Response
+    public function show(Request $request, ExportWords $export): Response
     {
         $user = $request->user();
 
@@ -29,6 +30,7 @@ class ProfileController extends Controller
                 'native_language' => $user->native_language?->value,
             ],
             'languages' => NativeLanguage::options(),
+            'wordCounts' => $export->counts($user),
             'today' => today()->format('Y-m-d'),
         ]);
     }
