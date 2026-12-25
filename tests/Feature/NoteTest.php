@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Language;
 use App\Models\Note;
 use App\Models\User;
 use App\Models\Word;
@@ -25,18 +26,49 @@ class NoteTest extends TestCase
     public function test_a_note_can_be_created_edited_and_removed(): void
     {
         $this->get('/notes')->assertRedirect('/notes/create');
-        $this->post('/notes', ['body' => ''])->assertSessionHasErrors('body');
-        $this->post('/notes', ['body' => "De trein.\nThe bus."]);
+        $this->post('/notes', ['body' => ''])->assertSessionHasErrors(['body', 'language']);
+        $this->post('/notes', ['body' => "De trein.\nThe bus.", 'language' => 'nl']);
         $note = $this->user->notes()->sole();
 
         $this->get("/notes/{$note->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Notes')->where('note.body', "De trein.\nThe bus.")->where('notes.0.title', 'De trein.'));
 
-        $this->put("/notes/{$note->id}", ['body' => 'New text.'])->assertRedirect("/notes/{$note->id}");
+        $this->put("/notes/{$note->id}", ['body' => 'New text.', 'language' => 'en'])->assertRedirect("/notes/{$note->id}");
         $this->assertSame('New text.', $note->fresh()->body);
+        $this->assertSame(Language::English, $note->fresh()->language);
 
-        $this->delete("/notes/{$note->id}")->assertRedirect('/notes');
+        $this->from("/notes/{$note->id}")->delete("/notes/{$note->id}")->assertRedirect('/notes');
         $this->assertModelMissing($note);
+    }
+
+    public function test_the_open_note_stays_open_when_another_one_is_removed(): void
+    {
+        $open = $this->user->notes()->create(['body' => 'De trein.', 'language' => 'nl']);
+        $other = $this->user->notes()->create(['body' => 'The bus.', 'language' => 'en']);
+        $third = $this->user->notes()->create(['body' => 'The car.', 'language' => 'en']);
+
+        $this->from("/notes/{$open->id}")->delete("/notes/{$other->id}")->assertRedirect("/notes/{$open->id}");
+        $this->from('/notes/create')->delete("/notes/{$third->id}")->assertRedirect('/notes/create');
+        $this->assertSame([$open->id], $this->user->notes()->pluck('id')->all());
+    }
+
+    public function test_the_list_has_the_language_of_each_note(): void
+    {
+        $this->user->notes()->create(['body' => 'An old note without a language.']);
+        $this->travel(1)->minutes();
+        $this->user->notes()->create(['body' => 'De trein.', 'language' => 'nl']);
+        $this->travel(1)->minutes();
+        $this->user->notes()->create(['body' => 'The bus.', 'language' => 'en']);
+
+        $this->get('/notes/create')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('notes', fn ($notes) => collect($notes)->pluck('language')->all() === ['en', 'nl', null]));
+    }
+
+    public function test_a_note_needs_a_known_language(): void
+    {
+        $this->post('/notes', ['body' => 'De trein.'])->assertSessionHasErrors('language');
+        $this->post('/notes', ['body' => 'Le train.', 'language' => 'fr'])->assertSessionHasErrors('language');
+        $this->assertSame(0, $this->user->notes()->count());
     }
 
     public function test_a_user_cannot_reach_notes_of_another_user(): void
@@ -45,7 +77,7 @@ class NoteTest extends TestCase
         $note = User::factory()->create()->notes()->create(['body' => 'Private']);
 
         $this->get("/notes/{$note->id}")->assertNotFound();
-        $this->put("/notes/{$note->id}", ['body' => 'Mine'])->assertNotFound();
+        $this->put("/notes/{$note->id}", ['body' => 'Mine', 'language' => 'nl'])->assertNotFound();
         $this->delete("/notes/{$note->id}")->assertNotFound();
         $this->get('/notes/create')->assertInertia(fn (AssertableInertia $page) => $page->has('notes', 0));
         $this->assertSame('Private', $note->fresh()->body);

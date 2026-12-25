@@ -6,6 +6,14 @@ export interface Tag {
     name: string;
 }
 
+export interface NoteItem {
+    id: number;
+    title: string;
+    /** empty for old notes, until the user chooses a language */
+    language: Language | null;
+    date: string;
+}
+
 export interface SharedProps {
     user: { id: number; name: string; photo: string | null } | null;
     demoAi: boolean;

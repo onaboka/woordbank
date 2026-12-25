@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { Link, router, useForm } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import AppIcon from '@/components/AppIcon.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import FormField from '@/components/FormField.vue';
+import NoteList from '@/components/NoteList.vue';
 import SegmentedControl from '@/components/SegmentedControl.vue';
 import StatusMessage from '@/components/StatusMessage.vue';
 import UiButton from '@/components/UiButton.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { requestJson } from '@/lib/http';
-import { languageNames, type Article, type Language } from '@/types';
+import { loadNoteView } from '@/lib/noteView';
+import { languageNames, type Article, type Language, type NoteItem } from '@/types';
 
 const props = defineProps<{
-    note: { id: number; body: string } | null;
-    notes: { id: number; title: string; date: string }[];
+    note: { id: number; body: string; language: Language | null } | null;
+    notes: NoteItem[];
 }>();
 
 type Mode = 'write' | 'pick';
@@ -32,19 +34,30 @@ interface Pick {
     plural: string;
 }
 
-const form = useForm({ body: props.note?.body ?? '' });
+/** A new note starts with the language of the list next to it. */
+function startLanguage(): Language | '' {
+    if (props.note) return props.note.language ?? '';
+    const { language } = loadNoteView();
+    return language === 'all' ? '' : language;
+}
+
+const form = useForm<{ body: string; language: Language | '' }>({ body: props.note?.body ?? '', language: startLanguage() });
 const mode = ref<Mode>(props.note ? 'pick' : 'write');
 const picks = ref<Pick[]>([]);
 const aiError = ref('');
 const saving = useForm<{ words: object[] }>({ words: [] });
 
-const isDirty = computed(() => form.body.trim() !== (props.note?.body ?? '').trim());
+const isDirty = computed(
+    () =>
+        form.body.trim() !== (props.note?.body ?? '').trim() || (props.note !== null && form.language !== (props.note.language ?? '')),
+);
 
 // Another note was opened, or a new one was saved.
 watch(
     () => props.note?.id,
     () => {
         form.body = props.note?.body ?? '';
+        form.language = startLanguage();
         form.clearErrors();
         clearPicks();
         mode.value = props.note ? 'pick' : 'write';
@@ -109,7 +122,7 @@ function toggle(id: string, text: string, sentence: string) {
             sentence,
             state: 'waiting',
             open: false,
-            language: 'nl',
+            language: props.note?.language ?? 'nl',
             word: text.toLowerCase(),
             translation: '',
             description: '',
@@ -183,6 +196,7 @@ function savePicks() {
 }
 
 const removing = ref(false);
+const noteLanguages = (Object.keys(languageNames) as Language[]).map((value) => ({ value, label: languageNames[value] }));
 const modes = [
     { value: 'write' as const, label: 'Write' },
     { value: 'pick' as const, label: 'Pick words' },
@@ -222,10 +236,22 @@ const modes = [
                 </div>
 
                 <form v-else class="flex flex-col gap-2.5" @submit.prevent="save('write')">
+                    <div class="mb-1.5 flex flex-col gap-1.5">
+                        <span aria-hidden="true" class="font-semibold">Language of this note</span>
+                        <SegmentedControl
+                            v-model="form.language"
+                            label="Language of this note"
+                            tone="sun"
+                            :options="noteLanguages"
+                            @update:model-value="form.clearErrors('language')"
+                        />
+                        <p v-if="form.errors.language" role="alert" class="font-semibold text-wrong">{{ form.errors.language }}</p>
+                    </div>
                     <label for="note" class="text-lg">Write or paste your sentences, one on each line.</label>
                     <textarea
                         id="note"
                         v-model="form.body"
+                        :lang="form.language || undefined"
                         rows="11"
                         maxlength="10000"
                         :aria-invalid="form.errors.body ? 'true' : undefined"
@@ -315,20 +341,7 @@ const modes = [
                 </template>
 
                 <h2 class="text-[26px] leading-[1.3] font-bold" :class="mode === 'pick' && 'mt-6'">My notes</h2>
-                <p v-if="!notes.length" class="rounded-xl bg-paper p-5">You have no notes yet. Write your first one.</p>
-                <ul v-else>
-                    <li v-for="item in notes" :key="item.id" class="border-b border-line-soft">
-                        <Link
-                            :href="`/notes/${item.id}`"
-                            :aria-current="item.id === note?.id ? 'page' : undefined"
-                            class="my-1 block rounded-[10px] px-3 py-2.5 [overflow-wrap:anywhere]"
-                            :class="item.id === note?.id ? 'bg-paper' : 'hover:bg-paper'"
-                        >
-                            <span class="block font-semibold">{{ item.title }}</span>
-                            <span class="text-sm text-muted">{{ item.date }}</span>
-                        </Link>
-                    </li>
-                </ul>
+                <NoteList :notes="notes" :current="note?.id" />
                 <UiButton v-if="note" href="/notes/create" variant="soft" class="self-start"><AppIcon name="plus" />New note</UiButton>
             </aside>
         </div>
