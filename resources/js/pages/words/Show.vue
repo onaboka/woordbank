@@ -8,6 +8,7 @@ import UiButton from '@/components/UiButton.vue';
 import WordFields from '@/components/WordFields.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { markWords } from '@/lib/highlight';
+import { noteQuery } from '@/lib/noteSearch';
 import { canSpeak, speak } from '@/lib/speech';
 import type { Tag, Word, WordFormData } from '@/types';
 
@@ -54,6 +55,11 @@ async function cancel() {
     editing.value = false;
     await nextTick();
     document.getElementById('edit-word')?.focus();
+}
+
+function findInNotes() {
+    noteQuery.value = props.word.word;
+    router.visit('/notes', { onSuccess: () => document.getElementById('note-search')?.focus() });
 }
 
 async function askRemove() {
@@ -160,6 +166,7 @@ const remove = () =>
                     </div>
                     <div class="flex flex-wrap gap-3">
                         <UiButton :busy="starting" @click="practise">Practise this word</UiButton>
+                        <UiButton variant="soft" @click="findInNotes">Find in notes</UiButton>
                         <UiButton href="/words/create" variant="soft">Add new word</UiButton>
                     </div>
                 </div>

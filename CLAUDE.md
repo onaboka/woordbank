@@ -44,5 +44,6 @@ Other Docker projects run on this computer. They are not ours.
 - `native_language` on the profile is only information. The app still translates into Russian.
 - Each note has one language (`en` or `nl`). It is empty only for old notes. The browser sorts and filters the notes list and remembers the choice in `localStorage`.
 - In "Pick words", tapped words next to each other become one phrase with one card (`resources/js/lib/phrases.ts`). Punctuation, a split or an edit stops joining.
+- Notes search (`NoteSearch`) looks for words that start with the text. It adds the word and plural of matching vocabulary words, also by their Russian translation.
 - Themes: components use colour tokens only, never `bg-white` or a hex value. The dark values are in `resources/css/app.css` under `data-theme='dark'`. `text-link` is blue text, `bg-blue` is a background for white text, `bg-panel` is a large yellow area. Without a choice the theme follows the computer (`resources/js/lib/theme.ts`).
 - Add a package only with a clear reason.

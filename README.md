@@ -72,6 +72,12 @@ docker compose exec app php artisan db:seed
 Then log in with `demo@example.com` and the password `password`.
 You can run this again. It adds only what is missing and never deletes anything.
 
+## Search in notes
+
+Open "Notes" and use "Search in notes". It uses your vocabulary too: if you saved `huis` (plural `huizen`, translation "дом"),
+each of these three words finds all notes with `huis` or `huizen`.
+On the page of a word, "Find in notes" does the same.
+
 ## Dark theme
 
 Click the moon at the top of the page to use the dark theme, and the sun to go back.
