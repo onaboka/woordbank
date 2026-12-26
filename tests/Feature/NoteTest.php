@@ -136,13 +136,66 @@ class NoteTest extends TestCase
         $this->assertSame(2, $this->user->words()->count());
     }
 
-    public function test_nothing_is_saved_when_one_picked_word_is_a_duplicate(): void
+    /** @return array<string, string> */
+    private function card(string $word, string $sentence): array
     {
-        Word::factory()->for($this->user)->create(['language' => 'nl', 'word' => 'trein']);
-        $card = fn (string $word) => ['language' => 'nl', 'word' => $word, 'translation' => 'слово', 'sentence' => 'Een zin.'];
+        return ['language' => 'nl', 'word' => $word, 'translation' => 'слово', 'description' => 'New text.', 'sentence' => $sentence];
+    }
 
-        $this->post('/words/batch', ['words' => [$card('bus'), $card('Trein')]])->assertSessionHasErrors('words.1.word');
-        $this->post('/words/batch', ['words' => [$card('bus'), $card('Bus')]])->assertSessionHasErrors('words.1.word');
+    public function test_a_known_word_gets_the_new_sentence_and_does_not_change(): void
+    {
+        $word = Word::factory()->for($this->user)->dutch('de', 'trein', 'treinen')->create(['translation' => 'поезд', 'box' => 3]);
+        $word->sentences()->create(['text' => 'De trein is laat.', 'translation' => 'Поезд опаздывает.']);
+
+        $this->post('/words/batch', ['words' => [$this->card('Trein', 'Ik neem de trein.')]])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect("/words/{$word->id}")
+            ->assertSessionHas('status', '1 sentence was added.');
+
+        $this->assertSame(['De trein is laat.', 'Ik neem de trein.'], $word->sentences()->pluck('text')->all());
+        $this->assertSame('Поезд опаздывает.', $word->sentences()->first()->translation);
+        $this->assertSame(['trein', 'поезд', 'treinen', 3], array_values($word->fresh()->only('word', 'translation', 'plural', 'box')));
+
+        // The same sentence again is not saved two times.
+        $this->post('/words/batch', ['words' => [$this->card('trein', 'Ik neem de trein.')]])
+            ->assertSessionHas('status', 'You already saved this word with this sentence.');
+        $this->assertSame(2, $word->sentences()->count());
+    }
+
+    public function test_one_new_word_can_be_picked_in_two_sentences(): void
+    {
+        $this->post('/words/batch', ['words' => [
+            $this->card('bus', 'De bus is laat.'),
+            $this->card('Bus', 'Ik neem de bus.'),
+            $this->card('halte', 'Dit is de halte.'),
+        ]])->assertSessionHasNoErrors()->assertSessionHas('status', '2 words were saved. 1 sentence was added.');
+
+        $this->assertSame(2, $this->user->words()->count());
+        $this->assertSame(2, $this->user->words()->where('word', 'bus')->sole()->sentences()->count());
+    }
+
+    public function test_a_word_of_another_user_or_language_is_not_changed(): void
+    {
+        $other = Word::factory()->create(['language' => 'nl', 'word' => 'bus']);
+        $english = Word::factory()->for($this->user)->create(['language' => 'en', 'word' => 'bus']);
+        $before = [$other->sentences()->count(), $english->sentences()->count()];
+
+        $this->post('/words/batch', ['words' => [$this->card('bus', 'Ik neem de bus.')]])->assertSessionHas('status', '1 word was saved.');
+
+        $this->assertSame($before, [$other->sentences()->count(), $english->sentences()->count()]);
+        $this->assertSame(2, $this->user->words()->count());
+    }
+
+    public function test_nothing_is_saved_when_a_word_has_too_many_sentences(): void
+    {
+        $word = Word::factory()->for($this->user)->create(['language' => 'nl', 'word' => 'trein']);
+        $word->sentences()->delete();
+        $word->sentences()->createMany(array_map(fn (int $number) => ['text' => "Zin {$number}."], range(1, Word::MAX_SENTENCES)));
+
+        $this->post('/words/batch', ['words' => [$this->card('bus', 'Een zin.'), $this->card('trein', 'Een zin.')]])
+            ->assertSessionHasErrors('words.1.word');
+
         $this->assertSame(1, $this->user->words()->count());
+        $this->assertSame(Word::MAX_SENTENCES, $word->sentences()->count());
     }
 }

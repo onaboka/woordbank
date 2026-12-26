@@ -17,6 +17,34 @@ class SaveWord
         return $this->save($user->words()->make(), $data);
     }
 
+    /**
+     * Saves a word picked in a note. A word that is already in the vocabulary stays as it is
+     * and only gets the new sentence.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{word: Word, result: 'created'|'sentence'|'nothing'}
+     */
+    public function pick(User $user, array $data, string $errorKey): array
+    {
+        $word = $user->words()->sameAs($data['language'], $data['word'])->lockForUpdate()->first();
+        if (! $word) {
+            return ['word' => $this->create($user, $data), 'result' => 'created'];
+        }
+
+        $new = collect($data['sentences'])->whereNotIn('text', $word->sentences()->pluck('text'));
+        if ($new->isEmpty()) {
+            return ['word' => $word, 'result' => 'nothing'];
+        }
+        if ($word->sentences()->count() + $new->count() > Word::MAX_SENTENCES) {
+            throw ValidationException::withMessages([
+                $errorKey => "“{$word->word}” already has ".Word::MAX_SENTENCES.' sentences. Remove one of them first.',
+            ]);
+        }
+        $word->sentences()->createMany($new);
+
+        return ['word' => $word, 'result' => 'sentence'];
+    }
+
     /** @param array<string, mixed> $data */
     public function update(Word $word, array $data): Word
     {
