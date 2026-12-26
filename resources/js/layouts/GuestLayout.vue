@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 
 defineProps<{ title: string }>();
 
 const cards = [
-    { text: 'ik', class: 'bg-white -rotate-3' },
+    { text: 'ik', class: 'bg-raised -rotate-3' },
     { text: 'learn', class: 'bg-blue text-white rotate-2' },
-    { text: 'elke dag', class: 'bg-white -rotate-1' },
-    { text: 'new', class: 'bg-white rotate-2' },
+    { text: 'elke dag', class: 'bg-raised -rotate-1' },
+    { text: 'new', class: 'bg-raised rotate-2' },
     { text: 'woorden', class: 'bg-orange text-white -rotate-2' },
 ];
 </script>
@@ -16,9 +17,12 @@ const cards = [
     <Head :title="title" />
     <div class="flex min-h-screen flex-wrap">
         <section
-            class="flex min-w-0 flex-[1_1_340px] flex-col justify-between gap-10 bg-sun p-[clamp(24px,4vw,56px)]"
+            class="flex min-w-0 flex-[1_1_340px] flex-col justify-between gap-10 bg-panel p-[clamp(24px,4vw,56px)]"
         >
-            <div class="font-display text-xl font-semibold">Woordbank</div>
+            <div class="flex items-center justify-between gap-4">
+                <div class="font-display text-xl font-semibold">Woordbank</div>
+                <ThemeToggle />
+            </div>
             <div
                 aria-hidden="true"
                 class="flex max-w-[520px] flex-wrap gap-x-3 gap-y-3.5 font-display text-[clamp(22px,2.7vw,34px)] leading-[1.2] font-medium"

@@ -72,6 +72,11 @@ docker compose exec app php artisan db:seed
 Then log in with `demo@example.com` and the password `password`.
 You can run this again. It adds only what is missing and never deletes anything.
 
+## Dark theme
+
+Click the moon at the top of the page to use the dark theme, and the sun to go back.
+Before your first click, the app follows the setting of your computer.
+
 ## Export your words
 
 Open your profile (the round picture at the top right) and go to "Export your words".

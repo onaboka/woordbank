@@ -21,7 +21,7 @@ const problem = computed(() => page.props.errors.practice);
 
 type Chip = { text: string; look: 'sun' | 'paper' | 'plain' | 'gap' };
 const looks = {
-    sun: 'rounded-lg bg-sun px-3.5 py-2',
+    sun: 'rounded-lg bg-sun text-on-sun px-3.5 py-2',
     paper: 'rounded-lg bg-paper px-3.5 py-2',
     plain: '',
     gap: 'h-9 w-[76px] rounded-lg bg-sun',
@@ -111,7 +111,7 @@ function start(type: TaskType | null) {
                     :key="task.type"
                     type="button"
                     :disabled="busy"
-                    class="flex w-full flex-wrap items-center gap-x-7 gap-y-2 border-b border-line py-[18px] text-left last:border-0 hover:text-blue"
+                    class="flex w-full flex-wrap items-center gap-x-7 gap-y-2 border-b border-line py-[18px] text-left last:border-0 hover:text-link"
                     @click="start(task.type)"
                 >
                     <span class="min-w-0 flex-[1_1_300px]">

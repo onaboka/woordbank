@@ -36,7 +36,7 @@ const again = () => router.post('/practice', { ...props.round }, { onStart: () =
 <template>
     <AppLayout title="Results" active="practice">
         <div class="flex flex-1 flex-wrap">
-            <section class="px-screen flex min-w-0 flex-[1_1_340px] flex-col justify-center gap-[22px] bg-sun py-[clamp(28px,4vw,56px)]">
+            <section class="px-screen flex min-w-0 flex-[1_1_340px] flex-col justify-center gap-[22px] bg-panel py-[clamp(28px,4vw,56px)]">
                 <h1 class="font-display text-[clamp(30px,4vw,52px)] leading-[1.12] font-semibold">
                     {{ score }} of {{ answers.length }} correct
                 </h1>
@@ -49,7 +49,7 @@ const again = () => router.post('/practice', { ...props.round }, { onStart: () =
                         v-for="(correct, index) in answers"
                         :key="index"
                         class="h-14 flex-1 rounded-[10px] shadow-[0_4px_0_var(--color-sun-shadow)]"
-                        :class="correct ? 'bg-blue' : 'bg-white'"
+                        :class="correct ? 'bg-link' : 'bg-raised'"
                     />
                 </div>
                 <p class="max-w-[40ch] text-lg">{{ advice }}</p>
@@ -68,7 +68,7 @@ const again = () => router.post('/practice', { ...props.round }, { onStart: () =
                                 :href="item.id ? `/words/${item.id}` : undefined"
                                 :lang="item.language"
                                 class="text-xl font-bold"
-                                :class="item.id && 'hover:text-blue'"
+                                :class="item.id && 'hover:text-link'"
                                 >{{ item.word }}</component
                             >
                             {{ ' ' }}<span lang="ru">{{ item.translation }}</span>
@@ -85,7 +85,7 @@ const again = () => router.post('/practice', { ...props.round }, { onStart: () =
                                 :href="item.id ? `/words/${item.id}` : undefined"
                                 :lang="item.language"
                                 class="font-bold"
-                                :class="item.id && 'hover:text-blue'"
+                                :class="item.id && 'hover:text-link'"
                                 >{{ item.word }}</component
                             >
                             {{ ' ' }}<span lang="ru">{{ item.translation }}</span>

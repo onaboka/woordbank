@@ -18,7 +18,7 @@ const form = useForm({ email: '' });
                 <input v-model="form.email" v-bind="control" type="email" autocomplete="email" placeholder="you@example.com" class="field" />
             </FormField>
             <UiButton type="submit" :busy="form.processing">Send link</UiButton>
-            <Link href="/login" class="self-start text-blue underline hover:text-ink">Back to log in</Link>
+            <Link href="/login" class="self-start text-link underline hover:text-ink">Back to log in</Link>
         </form>
     </GuestLayout>
 </template>

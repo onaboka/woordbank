@@ -15,7 +15,7 @@ const isRight = (article: Article) => props.state.feedback?.corrected.startsWith
 </script>
 
 <template>
-    <section class="bg-sun px-4 py-[clamp(24px,3.4vw,44px)] text-center">
+    <section class="bg-panel px-4 py-[clamp(24px,3.4vw,44px)] text-center">
         <h1 class="text-xl font-semibold">Which article is correct?</h1>
         <p lang="nl" class="mt-3.5 mb-1.5 font-display text-[clamp(38px,6vw,76px)] leading-[1.1] font-semibold [overflow-wrap:anywhere]">
             {{ state.feedback?.corrected ?? `… ${task.prompt.word}` }}
@@ -31,7 +31,7 @@ const isRight = (article: Article) => props.state.feedback?.corrected.startsWith
                 lang="nl"
                 :aria-pressed="state.feedback?.answer === article.value"
                 :disabled="!!state.feedback || state.busy"
-                class="font-display text-[clamp(40px,6vw,80px)] font-semibold text-white transition-opacity focus-visible:outline-ink focus-visible:-outline-offset-[6px]"
+                class="font-display text-[clamp(40px,6vw,80px)] font-semibold text-white transition-opacity focus-visible:outline-white focus-visible:-outline-offset-[6px]"
                 :class="[article.class, state.feedback && !isRight(article.value) && 'opacity-35']"
                 @click="emit('check', article.value)"
             >

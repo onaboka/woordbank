@@ -40,7 +40,7 @@ function clear() {
 </script>
 
 <template>
-    <section class="px-screen bg-sun py-[clamp(24px,3.6vw,48px)]">
+    <section class="px-screen bg-panel py-[clamp(24px,3.6vw,48px)]">
         <div class="mx-auto flex max-w-[860px] flex-col gap-6">
             <div>
                 <h1 class="text-xl font-semibold">Put the words in the right order</h1>
@@ -52,7 +52,7 @@ function clear() {
                 id="placed"
                 role="group"
                 aria-label="Your sentence"
-                class="flex min-h-[156px] flex-wrap content-start gap-3 rounded-2xl bg-sun-deep p-[18px]"
+                class="flex min-h-[156px] flex-wrap content-start gap-3 rounded-2xl bg-panel-deep p-[18px]"
             >
                 <button
                     v-for="index in order"
@@ -60,7 +60,7 @@ function clear() {
                     type="button"
                     :lang="task.prompt.language"
                     :disabled="!!state.feedback || state.busy"
-                    class="min-h-[54px] rounded-[10px] bg-white px-[18px] text-[22px] font-semibold shadow-[0_4px_0_#c99a00]"
+                    class="min-h-[54px] rounded-[10px] bg-raised px-[18px] text-[22px] font-semibold shadow-[0_4px_0_var(--color-tray-shadow)]"
                     @click="takeBack(index, $event)"
                 >
                     {{ tokens[index] }}
@@ -78,7 +78,7 @@ function clear() {
                         :key="token.index"
                         type="button"
                         :lang="task.prompt.language"
-                        class="min-h-[54px] rounded-[10px] border-[1.5px] border-field bg-white px-[18px] text-[22px] font-semibold hover:bg-paper"
+                        class="min-h-[54px] rounded-[10px] border-[1.5px] border-field bg-surface px-[18px] text-[22px] font-semibold hover:bg-paper"
                         @click="place(token.index, $event)"
                     >
                         {{ token.text }}

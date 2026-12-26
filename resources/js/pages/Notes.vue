@@ -11,6 +11,7 @@ import UiButton from '@/components/UiButton.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { requestJson } from '@/lib/http';
 import { loadNoteView } from '@/lib/noteView';
+import { clean, hasWord, phraseText, tap, type Phrase } from '@/lib/phrases';
 import { languageNames, type Article, type Language, type NoteItem } from '@/types';
 
 const props = defineProps<{
@@ -19,8 +20,8 @@ const props = defineProps<{
 }>();
 
 type Mode = 'write' | 'pick';
-interface Pick {
-    /** line and word number in the note */
+/** A word or a phrase that will become a card. */
+interface Pick extends Phrase {
     id: string;
     text: string;
     sentence: string;
@@ -95,43 +96,61 @@ onBeforeUnmount(() => {
 });
 
 // ---- picking words ----
-const clean = (token: string) => token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-
 const lines = computed(() =>
     form.body
         .split('\n')
         .map((line) => line.trim())
         .filter(Boolean)
-        .map((sentence, row) => ({
-            sentence,
-            words: sentence.split(/\s+/).map((token, column) => ({ id: `${row}-${column}`, token, text: clean(token) })),
-        })),
+        .map((sentence) => ({ sentence, tokens: sentence.split(/\s+/) })),
 );
-const picked = computed(() => new Set(picks.value.map((pick) => pick.id)));
+const pickAt = (row: number, column: number) => picks.value.find((pick) => hasWord(pick, row, column));
+const joinsPrevious = (row: number, column: number) => (pickAt(row, column)?.from ?? column) < column;
 
-function toggle(id: string, text: string, sentence: string) {
+function makePick(phrase: Phrase): Pick {
+    const { sentence, tokens } = lines.value[phrase.row];
+    const text = phraseText(tokens, phrase);
+    return reactive<Pick>({
+        ...phrase,
+        id: `${phrase.row}-${phrase.from}-${phrase.to}`,
+        text,
+        sentence,
+        state: 'waiting',
+        open: false,
+        language: props.note?.language ?? 'nl',
+        word: text.toLowerCase(),
+        translation: '',
+        description: '',
+        article: '',
+        plural: '',
+    });
+}
+
+/** Puts new cards in the place of the old ones, and asks AI about the new cards. */
+function replacePicks(gone: Phrase[], added: Phrase[]) {
     saving.clearErrors();
-    if (picked.value.has(id)) {
-        picks.value = picks.value.filter((pick) => pick.id !== id);
-        return;
-    }
-    picks.value.push(
-        reactive<Pick>({
-            id,
-            text,
-            sentence,
-            state: 'waiting',
-            open: false,
-            language: props.note?.language ?? 'nl',
-            word: text.toLowerCase(),
-            translation: '',
-            description: '',
-            article: '',
-            plural: '',
-        }),
-    );
+    const place = picks.value.findIndex((pick) => gone.includes(pick));
+    const rest = picks.value.filter((pick) => !gone.includes(pick));
+    rest.splice(place < 0 ? rest.length : place, 0, ...added.map(makePick));
+    picks.value = rest;
     clearTimeout(timer);
-    timer = setTimeout(suggest, 700);
+    timer = setTimeout(suggest, 1000);
+}
+
+/** Words next to each other become one phrase. */
+function toggle(row: number, column: number) {
+    const { gone, added } = tap(picks.value, lines.value[row].tokens, row, column);
+    replacePicks(gone, added);
+}
+
+function split(pick: Pick) {
+    const words = Array.from({ length: pick.to - pick.from + 1 }, (_, index) => pick.from + index);
+    replacePicks([pick], words.map((column) => ({ row: pick.row, from: column, to: column, fixed: true })));
+}
+
+function edit(pick: Pick) {
+    pick.open = !pick.open;
+    // Joining would throw away what the user typed.
+    pick.fixed = true;
 }
 
 // Several quick taps become one AI request.
@@ -206,30 +225,34 @@ const modes = [
 <template>
     <AppLayout title="Notes" active="notes">
         <div class="flex flex-1 flex-wrap">
-            <main class="px-screen flex min-w-0 flex-[1.5_1_340px] flex-col gap-5 bg-sun pt-[clamp(24px,3vw,40px)] pb-12">
+            <main class="px-screen flex min-w-0 flex-[1.5_1_340px] flex-col gap-5 bg-panel pt-[clamp(24px,3vw,40px)] pb-12">
                 <div class="flex flex-wrap items-center justify-between gap-3.5">
                     <h1 class="font-display text-[clamp(28px,3vw,38px)] leading-[1.12] font-semibold">Notes</h1>
                     <SegmentedControl :model-value="mode" label="Mode" tone="sun" :options="modes" @update:model-value="changeMode" />
                 </div>
 
                 <div v-if="mode === 'pick'" class="flex flex-col gap-4">
-                    <p class="text-lg">Tap the words you want to save. The whole sentence is saved with the word.</p>
+                    <p class="text-lg">Tap the words you want to save. Words next to each other become one phrase. The whole sentence is saved too.</p>
                     <div
-                        class="flex flex-col gap-3.5 rounded-2xl bg-white p-[clamp(18px,2.4vw,32px)] shadow-[0_6px_0_var(--color-sun-shadow)]"
+                        class="flex flex-col gap-3.5 rounded-2xl bg-surface p-[clamp(18px,2.4vw,32px)] shadow-[0_6px_0_var(--color-sun-shadow)]"
                     >
                         <div v-for="(line, row) in lines" :key="row" class="flex flex-wrap gap-x-0.5 gap-y-1.5">
-                            <template v-for="word in line.words" :key="word.id">
+                            <template v-for="(token, column) in line.tokens" :key="column">
                                 <button
-                                    v-if="word.text"
+                                    v-if="clean(token)"
                                     type="button"
-                                    :aria-pressed="picked.has(word.id)"
+                                    :aria-pressed="!!pickAt(row, column)"
                                     class="min-h-[44px] max-w-full rounded-lg px-2 text-xl [overflow-wrap:anywhere]"
-                                    :class="picked.has(word.id) ? 'bg-blue font-semibold text-white' : 'hover:bg-paper'"
-                                    @click="toggle(word.id, word.text, line.sentence)"
+                                    :class="[
+                                        pickAt(row, column) ? 'bg-blue font-semibold text-white' : 'hover:bg-paper',
+                                        joinsPrevious(row, column) && '-ml-0.5 rounded-l-none',
+                                        joinsPrevious(row, column + 1) && 'rounded-r-none',
+                                    ]"
+                                    @click="toggle(row, column)"
                                 >
-                                    {{ word.token }}
+                                    {{ token }}
                                 </button>
-                                <span v-else class="flex min-h-[44px] items-center px-1 text-xl">{{ word.token }}</span>
+                                <span v-else class="flex min-h-[44px] items-center px-1 text-xl">{{ token }}</span>
                             </template>
                         </div>
                     </div>
@@ -256,7 +279,7 @@ const modes = [
                         maxlength="10000"
                         :aria-invalid="form.errors.body ? 'true' : undefined"
                         :aria-describedby="form.errors.body ? 'note-error' : undefined"
-                        class="w-full resize-y rounded-2xl bg-white p-6 text-xl leading-[1.7] shadow-[0_6px_0_var(--color-sun-shadow)]"
+                        class="w-full resize-y rounded-2xl bg-surface p-6 text-xl leading-[1.7] shadow-[0_6px_0_var(--color-sun-shadow)]"
                     />
                     <p v-if="form.errors.body" id="note-error" role="alert" class="mt-2 font-semibold text-wrong">{{ form.errors.body }}</p>
                     <div class="mt-3 flex flex-wrap gap-3">
@@ -287,13 +310,21 @@ const modes = [
                                         </div>
                                         <div v-else lang="ru">{{ pick.translation || '—' }}</div>
                                         <div class="text-sm text-muted">{{ pick.sentence }}</div>
+                                        <button
+                                            v-if="pick.to > pick.from"
+                                            type="button"
+                                            class="min-h-[44px] font-semibold text-blue-ink underline hover:text-link"
+                                            @click="split(pick)"
+                                        >
+                                            Split into words
+                                        </button>
                                     </div>
                                     <button
                                         type="button"
                                         :aria-label="`Edit ${pick.word}`"
                                         :aria-expanded="pick.open"
                                         class="flex size-11 flex-none items-center justify-center rounded-[10px] hover:bg-paper"
-                                        @click="pick.open = !pick.open"
+                                        @click="edit(pick)"
                                     >
                                         <AppIcon name="edit" />
                                     </button>
@@ -301,7 +332,7 @@ const modes = [
                                         type="button"
                                         :aria-label="`Remove ${pick.word}`"
                                         class="flex size-11 flex-none items-center justify-center rounded-[10px] hover:bg-paper"
-                                        @click="toggle(pick.id, pick.text, pick.sentence)"
+                                        @click="replacePicks([pick], [])"
                                     >
                                         <AppIcon name="close" />
                                     </button>

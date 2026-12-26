@@ -20,7 +20,7 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
                 <input v-model="form.email" v-bind="control" type="email" autocomplete="email" placeholder="you@example.com" class="field" />
             </FormField>
             <FormField id="login-pass" label="Password" :error="form.errors.password">
-                <template #aside><Link href="/forgot-password" class="text-blue underline hover:text-ink">Forgot password?</Link></template>
+                <template #aside><Link href="/forgot-password" class="text-link underline hover:text-ink">Forgot password?</Link></template>
                 <template #default="{ control }">
                     <input v-model="form.password" v-bind="control" type="password" autocomplete="current-password" class="field" />
                 </template>

@@ -29,9 +29,9 @@ const remove = () => router.delete(`/tags/${toRemove.value!.id}`, { preserveScro
 
 <template>
     <AppLayout title="Tags" active="vocabulary">
-        <section class="px-screen bg-sun py-[clamp(24px,3.4vw,44px)]">
+        <section class="px-screen bg-panel py-[clamp(24px,3.4vw,44px)]">
             <div class="mx-auto max-w-[760px]">
-                <Link href="/words" class="flex min-h-[44px] w-fit items-center font-semibold underline hover:text-blue">Back to vocabulary</Link>
+                <Link href="/words" class="flex min-h-[44px] w-fit items-center font-semibold underline hover:text-link">Back to vocabulary</Link>
                 <h1 class="mt-2 font-display text-[clamp(28px,3.4vw,44px)] leading-[1.1] font-semibold">Tags</h1>
             </div>
         </section>

@@ -17,7 +17,7 @@ function retry() {
 </script>
 
 <template>
-    <section class="px-screen bg-sun py-[clamp(28px,5vw,64px)]">
+    <section class="px-screen bg-panel py-[clamp(28px,5vw,64px)]">
         <div class="mx-auto flex max-w-[760px] flex-col items-start gap-4">
             <h1 class="text-xl font-semibold">Translate this word into Russian</h1>
             <div class="flex max-w-full flex-wrap items-center gap-x-[18px] gap-y-3">
@@ -46,7 +46,7 @@ function retry() {
             </FormField>
             <TaskFeedback v-if="state.feedback" :feedback="state.feedback">
                 <p class="mt-2.5">
-                    <span class="text-[#4a4a5e]">Best translation:</span> <strong lang="ru">{{ state.feedback.corrected }}</strong>
+                    <span class="text-muted">Best translation:</span> <strong lang="ru">{{ state.feedback.corrected }}</strong>
                 </p>
             </TaskFeedback>
             <slot name="problem" />

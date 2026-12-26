@@ -4,6 +4,12 @@ const icons = {
     close: { box: 18, width: 2.2, path: 'M4 4l10 10M14 4L4 14' },
     edit: { box: 20, width: 1.8, path: 'M3 17l1-4L13.5 3.5l3 3L7 16z' },
     trash: { box: 20, width: 1.8, path: 'M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.5 8.5v5M11.5 8.5v5' },
+    sun: {
+        box: 20,
+        width: 1.8,
+        path: 'M10 6.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4',
+    },
+    moon: { box: 20, width: 1.8, path: 'M16.5 12A7 7 0 0 1 8 3.5a7 7 0 1 0 8.5 8.5z' },
     speaker: {
         box: 20,
         width: 1.8,
