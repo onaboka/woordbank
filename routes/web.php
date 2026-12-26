@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\NoteSearchController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TagController;
@@ -40,6 +41,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('words/duplicate', [WordController::class, 'duplicate'])->name('words.duplicate');
     Route::resource('words', WordController::class)->except('edit')->whereNumber('word');
     Route::post('words/batch', [WordController::class, 'storeMany'])->name('words.batch');
+    Route::get('notes/search', NoteSearchController::class)->name('notes.search');
     Route::resource('notes', NoteController::class)->except('edit')->whereNumber('note');
     Route::get('practice', [PracticeController::class, 'index'])->name('practice.index');
     Route::post('practice', [PracticeController::class, 'store'])->name('practice.store');
