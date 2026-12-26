@@ -4,6 +4,12 @@
     --font-sans: 'Onest Variable', system-ui, sans-serif;
     --font-display: 'Unbounded Variable', sans-serif;
 
+    /* Page and cards, raised parts such as word tiles, text on "ink". */
+    --color-surface: #ffffff;
+    --color-raised: #ffffff;
+    --color-on-ink: #ffffff;
+    --color-scrim: #17172e80;
+
     --color-ink: #17172e;
     --color-muted: #5a5a70;
     --color-field: #8a8a9c;
@@ -14,12 +20,20 @@
 
     --color-sun: #ffd43b;
     --color-sun-deep: #f2be1b;
+    --color-on-sun: #17172e;
+    /* The large yellow parts of a screen. */
+    --color-panel: #ffd43b;
+    --color-panel-deep: #f2be1b;
     --color-sun-shadow: #d9ac0b;
+    --color-tray-shadow: #c99a00;
 
     --color-blue: #2340d9;
     --color-blue-deep: #1a31ae;
     --color-blue-ink: #1e36b8;
     --color-blue-soft: #e3e8ff;
+    --color-blue-soft-deep: #d3dbff;
+    /* Blue text. "blue" itself is a background for white text. */
+    --color-link: #2340d9;
 
     --color-orange: #c24100;
     --color-orange-ink: #9a3300;
@@ -37,12 +51,58 @@
 }
 
 @layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    /* Only the values change. The components use the same names in both themes. */
+    :root[data-theme='dark'] {
+        color-scheme: dark;
+
+        --color-surface: #161622;
+        --color-raised: #38384f;
+        --color-on-ink: #161622;
+        --color-scrim: #000000b3;
+
+        --color-ink: #f0eff5;
+        --color-muted: #b0b0c6;
+        --color-field: #82829a;
+        --color-paper: #232333;
+        --color-off: #3a3a50;
+        --color-line: #45455c;
+        --color-line-soft: #2f2f42;
+
+        --color-panel: #2d2814;
+        --color-panel-deep: #40391c;
+        --color-sun-shadow: #17140a;
+        --color-tray-shadow: #1d190c;
+
+        --color-blue: #3f57e8;
+        --color-blue-deep: #2c41c4;
+        --color-blue-ink: #b9c4ff;
+        --color-blue-soft: #262d57;
+        --color-blue-soft-deep: #323b70;
+        --color-link: #a9b7ff;
+
+        --color-orange-ink: #ffb896;
+        --color-orange-soft: #4a2716;
+
+        --color-danger: #ffa198;
+        --color-danger-soft: #45211f;
+        --color-correct: #8fe3b4;
+        --color-correct-soft: #163a29;
+        --color-almost: #ffc189;
+        --color-almost-soft: #432b12;
+        --color-wrong: #ffb3ab;
+        --color-wrong-soft: #48201d;
+    }
+
     body {
-        @apply bg-white font-sans text-[16px] leading-normal text-ink;
+        @apply bg-surface font-sans text-[16px] leading-normal text-ink;
     }
 
     :focus-visible {
-        outline: 3px solid var(--color-blue);
+        outline: 3px solid var(--color-link);
         outline-offset: 2px;
     }
 
@@ -64,7 +124,7 @@
     padding-inline: 14px;
     border: 1.5px solid var(--color-field);
     border-radius: 10px;
-    background: #fff;
+    background: var(--color-surface);
 
     &[aria-invalid='true'] {
         border-color: var(--color-danger);
@@ -74,6 +134,18 @@
 @utility field-area {
     padding-block: 12px;
     resize: vertical;
+}
+
+/* Changing the theme: the old page fades into the new one. See lib/theme.ts. */
+.theme-fade::view-transition-old(root),
+.theme-fade::view-transition-new(root) {
+    animation-duration: 350ms;
+    animation-timing-function: ease-in-out;
+}
+
+/* The colours change at once under the fade, so nothing moves two times. */
+.theme-fade * {
+    transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

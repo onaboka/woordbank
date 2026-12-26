@@ -26,6 +26,10 @@ class FakeDriver implements AiDriver
         'talk' => ['en', 'разговаривать', 'To speak with someone.', '', '', 'We talk every day.', 'Мы разговариваем каждый день.'],
         'lend' => ['en', 'одалживать, давать взаймы', 'To give something for a short time.', '', '', 'Can you lend me your umbrella?', 'Можешь одолжить мне зонт?'],
         'umbrella' => ['en', 'зонт', 'You hold it over your head when it rains.', '', 'umbrellas', 'Can you lend me your umbrella?', 'Можешь одолжить мне зонт?'],
+        'heeft vertraging' => ['nl', 'опаздывает', 'It comes later than planned.', '', '', 'De trein heeft vertraging.', 'Поезд опаздывает.'],
+        'rustige buurt' => ['nl', 'спокойный район', 'A part of a town without much noise.', '', '', 'We zoeken een rustige buurt.', 'Мы ищем спокойный район.'],
+        'stopped talking' => ['en', 'замолчала, перестала говорить', 'Did not speak any more.', '', '', 'She suddenly stopped talking.', 'Она внезапно замолчала.'],
+        'at the last moment' => ['en', 'в последний момент', 'Just before it is too late.', '', '', 'The meeting was cancelled at the last moment.', 'Встречу отменили в последний момент.'],
     ];
 
     /** Forms in the demo notes => dictionary form */
@@ -81,6 +85,9 @@ class FakeDriver implements AiDriver
     private function pick(array $pick): array
     {
         $text = Str::lower($pick['text']);
+        // "de trein" is the noun "trein".
+        $noun = preg_replace('/^(de|het|een|the|an?) (?=\S+$)/u', '', $text);
+        $text = isset(self::DICTIONARY[$noun]) ? $noun : $text;
         $word = self::FORMS[$text] ?? $text;
         [$language, $translation, $description, $article, $plural] = self::DICTIONARY[$word]
             ?? [$this->guessLanguage($pick['sentence']), 'демо-перевод', "Demo text about the word “{$word}”.", '', ''];

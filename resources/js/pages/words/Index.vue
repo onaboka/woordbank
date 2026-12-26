@@ -98,7 +98,7 @@ function remove() {
 
 <template>
     <AppLayout title="My vocabulary" active="vocabulary">
-        <section class="px-screen bg-sun py-[clamp(24px,3.4vw,44px)]">
+        <section class="px-screen bg-panel py-[clamp(24px,3.4vw,44px)]">
             <div class="mx-auto flex max-w-[1168px] flex-wrap items-end justify-between gap-x-8 gap-y-5">
                 <div class="min-w-0">
                     <h1 class="font-display text-[clamp(28px,3.4vw,44px)] leading-[1.1] font-semibold">My vocabulary</h1>
@@ -149,7 +149,7 @@ function remove() {
                     <span class="mr-1.5 font-semibold">Tags</span>
                     <TagChip :on="tag === null" @click="tag = null">All</TagChip>
                     <TagChip v-for="item in tags" :key="item.id" :on="tag === item.id" @click="tag = item.id">{{ item.name }}</TagChip>
-                    <Link href="/tags" class="flex min-h-[44px] items-center px-2 underline hover:text-blue">Edit tags</Link>
+                    <Link href="/tags" class="flex min-h-[44px] items-center px-2 underline hover:text-link">Edit tags</Link>
                 </div>
 
                 <p role="status" class="sr-only">{{ loading ? 'Loading words' : '' }}</p>
@@ -166,7 +166,7 @@ function remove() {
                         class="flex flex-wrap gap-x-5 border-b border-line py-3.5"
                     >
                         <h2
-                            class="flex-[0_0_104px] pt-2.5 font-display leading-[1.2] font-semibold text-blue"
+                            class="flex-[0_0_104px] pt-2.5 font-display leading-[1.2] font-semibold text-link"
                             :class="filters.sort === 'new' ? 'text-base' : 'text-[30px]'"
                         >
                             {{ group.name }}
@@ -175,7 +175,7 @@ function remove() {
                             <li v-for="word in group.words" :key="word.id" class="flex items-center gap-3 py-2">
                                 <Link
                                     :href="`/words/${word.id}`"
-                                    class="flex min-h-[48px] min-w-0 flex-auto flex-wrap items-center gap-x-4 gap-y-0.5 [overflow-wrap:anywhere] hover:text-blue"
+                                    class="flex min-h-[48px] min-w-0 flex-auto flex-wrap items-center gap-x-4 gap-y-0.5 [overflow-wrap:anywhere] hover:text-link"
                                 >
                                     <span class="min-w-0 flex-[1_1_210px] text-xl font-semibold">
                                         <span :lang="word.language">{{ word.word }}</span>

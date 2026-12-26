@@ -7,7 +7,7 @@ const page = usePage<SharedProps>();
 
 <template>
     <div role="status">
-        <p v-if="page.props.status" class="rounded-[10px] bg-ink px-[18px] py-3 text-white [overflow-wrap:anywhere]">
+        <p v-if="page.props.status" class="rounded-[10px] bg-ink px-[18px] py-3 text-on-ink [overflow-wrap:anywhere]">
             {{ page.props.status }}
         </p>
     </div>

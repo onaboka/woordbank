@@ -76,7 +76,7 @@ const removePhoto = () =>
 
 <template>
     <AppLayout title="Your profile" active="profile">
-        <section class="px-screen bg-sun py-[clamp(24px,3.4vw,44px)]">
+        <section class="px-screen bg-panel py-[clamp(24px,3.4vw,44px)]">
             <div class="mx-auto flex max-w-[760px] flex-wrap items-center gap-6">
                 <UserPhoto :name="page.props.user?.name ?? ''" :photo="photo" class="size-28 flex-none text-4xl" />
                 <div class="flex min-w-0 flex-[1_1_260px] flex-col gap-3">

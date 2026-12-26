@@ -15,7 +15,7 @@ onMounted(() => dialog.value?.showModal());
     <dialog
         ref="dialog"
         aria-labelledby="confirm-title"
-        class="m-auto w-[min(460px,calc(100vw-32px))] rounded-2xl p-6 text-ink backdrop:bg-ink/50"
+        class="m-auto w-[min(460px,calc(100vw-32px))] rounded-2xl bg-surface p-6 text-ink backdrop:bg-scrim"
         @close="emit('cancel')"
     >
         <h2 id="confirm-title" class="text-xl font-semibold [overflow-wrap:anywhere]">{{ title }}</h2>

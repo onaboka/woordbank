@@ -83,7 +83,7 @@ const remove = () =>
             <UiButton variant="white" size="sm" @click="language = 'all'">Show all notes</UiButton>
         </div>
         <section v-for="group in groups" :key="group.name" class="mt-2">
-            <h3 class="flex items-baseline gap-2 border-b border-line pb-1.5 text-lg font-bold text-blue">
+            <h3 class="flex items-baseline gap-2 border-b border-line pb-1.5 text-lg font-bold text-link">
                 {{ group.name }}
                 <span class="text-sm font-normal text-muted">{{ group.notes.length }} {{ group.notes.length === 1 ? 'note' : 'notes' }}</span>
             </h3>

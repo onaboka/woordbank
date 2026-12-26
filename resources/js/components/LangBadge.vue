@@ -8,7 +8,7 @@ defineProps<{ language: Language; solid?: boolean }>();
     <span
         class="inline-block font-semibold"
         :class="[
-            solid ? 'rounded-[7px] px-3 py-[3px] text-white' : 'rounded-md px-2 py-px text-[13px]',
+            solid ? 'rounded-[7px] px-3 py-[3px] text-on-ink' : 'rounded-md px-2 py-px text-[13px]',
             solid
                 ? language === 'nl' ? 'bg-orange-ink' : 'bg-blue-ink'
                 : language === 'nl' ? 'bg-orange-soft text-orange-ink' : 'bg-blue-soft text-blue-ink',

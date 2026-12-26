@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 /**
  * Everything the app asks an AI. Adds the rate limit, the validation and one
@@ -63,14 +64,17 @@ class Ai
         $answer = $this->ask($user, new AiRequest(
             task: 'picks',
             instructions: <<<'TEXT'
-                A Russian speaker picked words from sentences. Make a vocabulary card for every item in "picks".
+                A Russian speaker picked words and phrases from sentences. Make a vocabulary card for every item in "picks".
                 Return one card for each pick, with the same "index".
+                When "text" has several words, it is one phrase: translate the whole phrase, not its words one by one.
                 - language: "en" for English or "nl" for Dutch, judged by the sentence.
                 - word: the dictionary form: infinitive for verbs (without "to"), singular for nouns (without an article).
+                  For a phrase: the whole phrase as it is in "text", without a capital letter at the start (except names and "I").
+                  Only an article with a noun, like "de trein", is a normal noun.
                 - translation: the Russian translation that fits this sentence, at most three, separated by commas.
-                - description: one short sentence in simple English (level A2) that explains the word.
-                - article: "de" or "het", only if it is a Dutch noun. Otherwise an empty string.
-                - plural: the plural form, only if it is a noun with a plural. Otherwise an empty string.
+                - description: one short sentence in simple English (level A2) that explains the word or phrase.
+                - article: "de" or "het", only if it is a Dutch noun. Otherwise, and for a phrase, an empty string.
+                - plural: the plural form, only if it is a noun with a plural. Otherwise, and for a phrase, an empty string.
                 TEXT,
             input: ['picks' => array_map(fn (array $pick, int $index) => ['index' => $index, ...$pick], $picks, array_keys($picks))],
             schema: $this->object(['cards' => ['type' => 'array', 'items' => $this->object($fields)]]),
@@ -83,10 +87,32 @@ class Ai
             ],
         ));
 
-        return collect($answer['cards'])->sortBy('index')->values()->map(fn (array $card): array => [
-            ...collect($card)->except('index')->all(),
-            'article' => $card['language'] === 'nl' ? $card['article'] : '',
-        ])->all();
+        return collect($answer['cards'])->sortBy('index')->values()
+            ->map(fn (array $card, int $index): array => $this->pickedCard($card, $picks[$index]['text']))
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $card
+     * @return array<string, string>
+     */
+    private function pickedCard(array $card, string $picked): array
+    {
+        unset($card['index']);
+
+        // The user picked a phrase, so the card must not lose a part of it.
+        $isNoun = preg_match('/^(de|het|een|the|an?)\s+\S+$/iu', $picked) === 1;
+        if (str_contains($picked, ' ') && ! str_contains($card['word'], ' ') && ! $isNoun) {
+            $card['word'] = Str::lcfirst($picked);
+        }
+
+        $isPhrase = str_contains($card['word'], ' ');
+
+        return [
+            ...$card,
+            'article' => $card['language'] === 'nl' && ! $isPhrase ? $card['article'] : '',
+            'plural' => $isPhrase ? '' : $card['plural'],
+        ];
     }
 
     /** @return array{verdict: string, explanation: string, corrected: string} */

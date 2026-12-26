@@ -16,7 +16,7 @@ const tabs = [
             :href="tab.href"
             :aria-current="active === tab.key ? 'page' : undefined"
             class="flex min-h-[44px] items-center justify-center rounded-[9px] font-semibold"
-            :class="active === tab.key && 'bg-white'"
+            :class="active === tab.key && 'bg-raised'"
             >{{ tab.label }}</Link
         >
     </nav>

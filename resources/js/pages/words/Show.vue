@@ -70,9 +70,9 @@ const remove = () =>
     <AppLayout :title="word.word" active="vocabulary">
         <div class="flex flex-1 flex-wrap">
             <section
-                class="px-screen flex min-w-0 flex-[1_1_340px] flex-col justify-between gap-9 bg-sun pt-[clamp(20px,3vw,40px)] pb-[clamp(28px,4vw,56px)]"
+                class="px-screen flex min-w-0 flex-[1_1_340px] flex-col justify-between gap-9 bg-panel pt-[clamp(20px,3vw,40px)] pb-[clamp(28px,4vw,56px)]"
             >
-                <Link href="/words" class="flex min-h-[44px] items-center self-start font-semibold underline hover:text-blue">
+                <Link href="/words" class="flex min-h-[44px] items-center self-start font-semibold underline hover:text-link">
                     Back to vocabulary
                 </Link>
                 <div class="flex flex-col items-start gap-4">
@@ -137,7 +137,7 @@ const remove = () =>
                                         :is="part.marked ? 'strong' : 'span'"
                                         v-for="(part, index) in markWords(sentence.text, [word.word, word.plural])"
                                         :key="index"
-                                        :class="part.marked && 'font-bold text-blue'"
+                                        :class="part.marked && 'font-bold text-link'"
                                         >{{ part.text }}</component
                                     ></span
                                 >

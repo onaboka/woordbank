@@ -35,11 +35,11 @@ const form = useForm<WordFormData>({
             </main>
             <aside
                 aria-label="Preview"
-                class="px-screen flex min-w-0 flex-[1_1_340px] flex-col justify-center gap-[18px] bg-sun py-[clamp(24px,4vw,56px)]"
+                class="px-screen flex min-w-0 flex-[1_1_340px] flex-col justify-center gap-[18px] bg-panel py-[clamp(24px,4vw,56px)]"
             >
                 <p class="font-semibold">Your card</p>
                 <div
-                    class="flex flex-col items-start gap-3.5 rounded-2xl bg-white p-[clamp(22px,3vw,36px)] shadow-[0_6px_0_var(--color-sun-shadow)] [overflow-wrap:anywhere]"
+                    class="flex flex-col items-start gap-3.5 rounded-2xl bg-surface p-[clamp(22px,3vw,36px)] shadow-[0_6px_0_var(--color-sun-shadow)] [overflow-wrap:anywhere]"
                 >
                     <LangBadge :language="form.language" />
                     <div :lang="form.language" class="font-display text-[clamp(28px,3.4vw,42px)] leading-[1.12] font-semibold">
@@ -53,7 +53,7 @@ const form = useForm<WordFormData>({
                 </div>
                 <p>
                     Have many words at once?
-                    <Link href="/notes" class="font-semibold underline hover:text-blue">Pick them from your notes</Link>
+                    <Link href="/notes" class="font-semibold underline hover:text-link">Pick them from your notes</Link>
                 </p>
             </aside>
         </div>

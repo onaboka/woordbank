@@ -17,7 +17,7 @@ function retry() {
 </script>
 
 <template>
-    <section class="px-screen bg-sun py-[clamp(28px,4.4vw,58px)]">
+    <section class="px-screen bg-panel py-[clamp(28px,4.4vw,58px)]">
         <div class="mx-auto flex max-w-[860px] flex-col items-start gap-4">
             <h1 class="text-xl font-semibold">Write a question about the marked words</h1>
             <p

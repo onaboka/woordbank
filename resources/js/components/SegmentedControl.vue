@@ -5,7 +5,7 @@ withDefaults(
 );
 const model = defineModel<T>({ required: true });
 
-const tones = { paper: 'bg-paper', sun: 'bg-sun-deep', blue: 'bg-blue-deep' };
+const tones = { paper: 'bg-paper', sun: 'bg-panel-deep', blue: 'bg-blue-deep' };
 </script>
 
 <template>
@@ -17,7 +17,7 @@ const tones = { paper: 'bg-paper', sun: 'bg-sun-deep', blue: 'bg-blue-deep' };
             :aria-pressed="model === option.value"
             class="min-h-[44px] rounded-[9px] px-4 font-semibold"
             :class="[
-                model === option.value ? 'bg-white text-ink' : tone === 'blue' ? 'text-white' : 'text-ink',
+                model === option.value ? 'bg-raised text-ink' : tone === 'blue' ? 'text-white' : 'text-ink',
                 tone === 'blue' && 'focus-visible:outline-sun',
             ]"
             @click="model = option.value"

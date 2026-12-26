@@ -6,6 +6,7 @@ use App\Enums\Language;
 use App\Models\Note;
 use App\Models\User;
 use App\Models\Word;
+use App\Services\Ai\AiDriver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
@@ -93,6 +94,34 @@ class NoteTest extends TestCase
             ->assertJsonPath('cards.0', ['language' => 'nl', 'word' => 'rustig', 'translation' => 'спокойный', 'description' => 'Quiet, without noise or stress.', 'article' => '', 'plural' => ''])
             ->assertJsonPath('cards.1.translation', 'зонт')
             ->assertJsonPath('cards.2.language', 'en');
+    }
+
+    public function test_a_picked_phrase_becomes_one_card(): void
+    {
+        $this->postJson('/ai/picks', ['picks' => [
+            ['text' => 'heeft vertraging', 'sentence' => 'De trein heeft vertraging.'],
+            ['text' => 'De trein', 'sentence' => 'De trein heeft vertraging.'],
+            ['text' => 'mijn nieuwe fiets', 'sentence' => 'Dit is mijn nieuwe fiets.'],
+        ]])->assertOk()
+            ->assertJsonCount(3, 'cards')
+            ->assertJsonPath('cards.0', ['language' => 'nl', 'word' => 'heeft vertraging', 'translation' => 'опаздывает', 'description' => 'It comes later than planned.', 'article' => '', 'plural' => ''])
+            ->assertJsonPath('cards.1.word', 'trein')
+            ->assertJsonPath('cards.1.article', 'de')
+            ->assertJsonPath('cards.2.word', 'mijn nieuwe fiets');
+    }
+
+    public function test_a_phrase_is_not_cut_to_one_word_by_ai(): void
+    {
+        $this->mock(AiDriver::class)->shouldReceive('answer')->once()->andReturn(['cards' => [[
+            'index' => 0, 'language' => 'nl', 'word' => 'vertraging', 'translation' => 'опаздывает',
+            'description' => 'It comes later than planned.', 'article' => 'de', 'plural' => 'vertragingen',
+        ]]]);
+
+        $this->postJson('/ai/picks', ['picks' => [['text' => 'Heeft vertraging', 'sentence' => 'De trein heeft vertraging.']]])
+            ->assertOk()
+            ->assertJsonPath('cards.0.word', 'heeft vertraging')
+            ->assertJsonPath('cards.0.article', '')
+            ->assertJsonPath('cards.0.plural', '');
     }
 
     public function test_picked_words_are_saved_with_the_whole_sentence(): void

@@ -17,12 +17,12 @@ const props = withDefaults(
 const variants = {
     primary: 'bg-blue text-white hover:bg-blue-deep',
     paper: 'bg-paper text-ink hover:bg-line-soft',
-    white: 'bg-white text-ink hover:bg-paper',
-    sun: 'bg-sun text-ink hover:bg-sun-deep',
-    soft: 'bg-blue-soft text-blue-ink hover:bg-[#d3dbff]',
-    outline: 'border-[1.5px] border-ink bg-white text-ink hover:bg-paper',
-    danger: 'bg-danger text-white hover:bg-wrong',
-    'danger-outline': 'border-[1.5px] border-danger bg-white text-danger hover:bg-danger-soft',
+    white: 'bg-raised text-ink hover:bg-paper',
+    sun: 'bg-sun text-on-sun hover:bg-sun-deep',
+    soft: 'bg-blue-soft text-blue-ink hover:bg-blue-soft-deep',
+    outline: 'border-[1.5px] border-ink bg-surface text-ink hover:bg-paper',
+    danger: 'bg-danger text-on-ink hover:bg-wrong',
+    'danger-outline': 'border-[1.5px] border-danger bg-surface text-danger hover:bg-danger-soft',
 };
 const sizes = {
     sm: 'min-h-[44px] px-4',
