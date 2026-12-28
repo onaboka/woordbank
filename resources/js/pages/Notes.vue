@@ -35,6 +35,12 @@ interface Pick extends Phrase {
     plural: string;
 }
 
+interface KnownWord {
+    id: number;
+    word: string;
+    translation: string;
+}
+
 /** A new note starts with the language of the list next to it. */
 function startLanguage(): Language | '' {
     if (props.note) return props.note.language ?? '';
@@ -46,6 +52,8 @@ const form = useForm<{ body: string; language: Language | '' }>({ body: props.no
 const mode = ref<Mode>(props.note ? 'pick' : 'write');
 const picks = ref<Pick[]>([]);
 const aiError = ref('');
+/** Words that were looked up in the vocabulary. null means the word is new. */
+const known = ref<Record<string, KnownWord | null>>({});
 const saving = useForm<{ words: object[] }>({ words: [] });
 
 const isDirty = computed(
@@ -68,6 +76,7 @@ watch(() => form.body, clearPicks);
 
 function clearPicks() {
     picks.value = [];
+    known.value = {};
     aiError.value = '';
     saving.clearErrors();
 }
@@ -93,6 +102,7 @@ const stopGuard = router.on('before', (event) => {
 onBeforeUnmount(() => {
     stopGuard();
     clearTimeout(timer);
+    clearTimeout(lookupTimer);
 });
 
 // ---- picking words ----
@@ -188,6 +198,46 @@ function retry() {
     void suggest();
 }
 
+// ---- words that are already in the vocabulary only get the new sentence ----
+const keyOf = (pick: Pick) => `${pick.language} ${pick.word.trim().toLowerCase()}`;
+const knownWord = (pick: Pick) => (pick.state === 'waiting' ? null : (known.value[keyOf(pick)] ?? null));
+/** The same word was picked in another sentence, higher in the list. */
+const pickedAbove = (index: number) => {
+    const pick = picks.value[index];
+    return pick.state !== 'waiting' && picks.value.slice(0, index).some((other) => other.state !== 'waiting' && keyOf(other) === keyOf(pick));
+};
+const onlySentence = (index: number) => !!knownWord(picks.value[index]) || pickedAbove(index);
+
+let lookupTimer: ReturnType<typeof setTimeout> | undefined;
+watch(
+    () => [...new Set(picks.value.filter((pick) => pick.state !== 'waiting' && pick.word.trim()).map(keyOf))].join('\n'),
+    () => {
+        clearTimeout(lookupTimer);
+        lookupTimer = setTimeout(lookUp, 300);
+    },
+);
+async function lookUp() {
+    const unknown = new Map(
+        picks.value.filter((pick) => pick.state !== 'waiting' && pick.word.trim() && !(keyOf(pick) in known.value)).map((pick) => [keyOf(pick), pick]),
+    );
+    await Promise.all(
+        [...unknown].map(async ([key, { language, word }]) => {
+            const query = new URLSearchParams({ language, word: word.trim() });
+            // Without an answer the server still does the right thing when saving.
+            const result = await requestJson<{ duplicate: KnownWord | null }>(`/words/duplicate?${query}`).catch(() => null);
+            if (result) known.value[key] = result.duplicate;
+        }),
+    );
+}
+
+const saveLabel = computed(() => {
+    const total = picks.value.length;
+    const sentences = picks.value.filter((_, index) => onlySentence(index)).length;
+    if (sentences === total) return total === 1 ? 'Add sentence to this word' : `Add ${total} sentences`;
+    if (sentences) return 'Save all to vocabulary';
+    return `Save ${total} ${total === 1 ? 'word' : 'words'} to vocabulary`;
+});
+
 const waiting = computed(() => picks.value.some((pick) => pick.state === 'waiting'));
 const errorsOf = (index: number) =>
     Object.fromEntries(
@@ -197,15 +247,13 @@ const errorsOf = (index: number) =>
     );
 
 function savePicks() {
-    saving.words = picks.value.map(({ language, word, translation, description, article, plural, sentence }) => ({
-        language,
-        word,
-        translation,
-        description,
-        article,
-        plural,
-        sentence,
-    }));
+    saving.words = picks.value.map((pick) => {
+        const { language, word, description, article, plural, sentence } = pick;
+        // The server does not change a known word, so its own translation is enough here.
+        const same = picks.value.find((other) => other.translation && keyOf(other) === keyOf(pick));
+        const translation = pick.translation || knownWord(pick)?.translation || same?.translation || '';
+        return { language, word, translation, description, article, plural, sentence };
+    });
     saving.post('/words/batch', {
         onError: () =>
             picks.value.forEach((pick, index) => {
@@ -308,8 +356,16 @@ const modes = [
                                         <div v-if="pick.state === 'waiting' && !pick.translation" role="status" class="text-muted">
                                             AI adds the translation…
                                         </div>
-                                        <div v-else lang="ru">{{ pick.translation || '—' }}</div>
+                                        <div v-else lang="ru">{{ knownWord(pick)?.translation || pick.translation || '—' }}</div>
                                         <div class="text-sm text-muted">{{ pick.sentence }}</div>
+                                        <p
+                                            v-if="onlySentence(index)"
+                                            role="status"
+                                            class="mt-2 rounded-[10px] bg-blue-soft px-3 py-2 text-sm text-blue-ink"
+                                        >
+                                            {{ knownWord(pick) ? 'This word is in your vocabulary.' : 'You picked this word above.' }}
+                                            The new sentence will be added to it.
+                                        </p>
                                         <button
                                             v-if="pick.to > pick.from"
                                             type="button"
@@ -337,6 +393,7 @@ const modes = [
                                         <AppIcon name="close" />
                                     </button>
                                 </div>
+                                <p v-if="errorsOf(index).sentence" role="alert" class="mt-2 font-semibold text-wrong">{{ errorsOf(index).sentence }}</p>
                                 <div v-if="pick.open" class="mt-3 flex flex-col gap-3.5">
                                     <FormField v-slot="{ control }" :id="`p-lang-${pick.id}`" label="Language" :error="errorsOf(index).language">
                                         <select v-model="pick.language" v-bind="control" class="field">
@@ -346,27 +403,30 @@ const modes = [
                                     <FormField v-slot="{ control }" :id="`p-word-${pick.id}`" label="Word" :error="errorsOf(index).word">
                                         <input v-model="pick.word" v-bind="control" :lang="pick.language" maxlength="100" class="field" />
                                     </FormField>
-                                    <FormField
-                                        v-slot="{ control }"
-                                        :id="`p-ru-${pick.id}`"
-                                        label="Russian translation"
-                                        :error="errorsOf(index).translation"
-                                    >
-                                        <input v-model="pick.translation" v-bind="control" lang="ru" maxlength="255" class="field" />
-                                    </FormField>
-                                    <FormField
-                                        v-slot="{ control }"
-                                        :id="`p-desc-${pick.id}`"
-                                        label="Description in English"
-                                        :error="errorsOf(index).description ?? errorsOf(index).sentence"
-                                    >
-                                        <textarea v-model="pick.description" v-bind="control" rows="2" maxlength="1000" class="field field-area" />
-                                    </FormField>
+                                    <!-- A known word does not change here. -->
+                                    <template v-if="!onlySentence(index)">
+                                        <FormField
+                                            v-slot="{ control }"
+                                            :id="`p-ru-${pick.id}`"
+                                            label="Russian translation"
+                                            :error="errorsOf(index).translation"
+                                        >
+                                            <input v-model="pick.translation" v-bind="control" lang="ru" maxlength="255" class="field" />
+                                        </FormField>
+                                        <FormField
+                                            v-slot="{ control }"
+                                            :id="`p-desc-${pick.id}`"
+                                            label="Description in English"
+                                            :error="errorsOf(index).description"
+                                        >
+                                            <textarea v-model="pick.description" v-bind="control" rows="2" maxlength="1000" class="field field-area" />
+                                        </FormField>
+                                    </template>
                                 </div>
                             </li>
                         </ul>
                         <UiButton v-if="picks.length" type="submit" :busy="saving.processing || waiting" class="mt-5 w-full">
-                            Save {{ picks.length }} {{ picks.length === 1 ? 'word' : 'words' }} to vocabulary
+                            {{ saveLabel }}
                         </UiButton>
                     </form>
                 </template>

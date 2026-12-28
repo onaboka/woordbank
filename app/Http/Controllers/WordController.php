@@ -55,13 +55,23 @@ class WordController extends Controller
     /** Saves the words that were picked in a note. */
     public function storeMany(PickedWordsRequest $request, SaveWord $save): RedirectResponse
     {
-        $words = $request->words();
-        DB::transaction(fn () => $words->each(fn (array $word) => $save->create($request->user(), $word)));
+        $picks = DB::transaction(fn () => $request->words()
+            ->map(fn (array $word, int $index): array => $save->pick($request->user(), $word, "words.{$index}.word")));
 
-        $count = $words->count();
+        $created = $picks->where('result', 'created')->count();
+        $added = $picks->where('result', 'sentence')->count();
+        $status = collect([
+            $created ? ($created === 1 ? '1 word was saved.' : "{$created} words were saved.") : null,
+            $added ? ($added === 1 ? '1 sentence was added.' : "{$added} sentences were added.") : null,
+        ])->filter()->implode(' ') ?: 'You already saved this word with this sentence.';
 
-        return redirect()->route('words.index', ['sort' => 'new'])
-            ->with('status', $count === 1 ? '1 word was saved.' : "{$count} words were saved.");
+        // Only one known word: show it with its sentences. It is not at the top of the list.
+        $words = $picks->pluck('word')->unique('id');
+        $target = $created === 0 && $words->count() === 1
+            ? redirect()->route('words.show', $words->first())
+            : redirect()->route('words.index', ['sort' => 'new']);
+
+        return $target->with('status', $status);
     }
 
     public function show(Request $request, Word $word): Response

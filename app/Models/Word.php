@@ -18,6 +18,8 @@ class Word extends Model
     /** @use HasFactory<WordFactory> */
     use HasFactory;
 
+    public const MAX_SENTENCES = 20;
+
     protected $attributes = ['box' => 1];
 
     protected function casts(): array

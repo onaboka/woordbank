@@ -43,7 +43,7 @@ class WordRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'article' => ['nullable', Rule::in(['de', 'het'])],
             'plural' => ['nullable', 'string', 'max:100'],
-            'sentences' => ['array', 'max:20'],
+            'sentences' => ['array', 'max:'.Word::MAX_SENTENCES],
             'sentences.*.text' => ['required', 'string', 'max:500'],
             'sentences.*.translation' => ['nullable', 'string', 'max:500'],
             'tags' => ['array', 'max:20'],
